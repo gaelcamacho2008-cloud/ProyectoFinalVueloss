@@ -1,4 +1,4 @@
-# ProyectoFinal_Vuelos_mvc — CORREGIDO
+# ProyectoFinal_Vuelos_mvc 
 
 Proyecto NetBeans completo, listo para abrir o para ejecutar directo con
 el .jar. Incluye todo lo corregido hasta ahora.
