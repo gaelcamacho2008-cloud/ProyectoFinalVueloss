@@ -1,0 +1,6 @@
+flowchart TD
+    A["Eliminar, inactivar o quitar el rol<br/>a un usuario"] --> B{"¿Es administrador<br/>activo?"}
+    B -- "No" --> OK["Se permite"]
+    B -- "Sí" --> C{"¿Hay otro administrador<br/>activo?"}
+    C -- "Sí" --> OK
+    C -- "No" --> X["Se rechaza:<br/>IllegalStateException<br/>al menos un administrador activo"]

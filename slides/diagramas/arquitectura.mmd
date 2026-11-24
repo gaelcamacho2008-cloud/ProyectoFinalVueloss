@@ -1,0 +1,7 @@
+flowchart LR
+    U["Usuario"] --> V["Vista<br/>ventanas Swing"]
+    V --> C["Controlador<br/>validaciones"]
+    C --> D["DAO<br/>VueloDAO, UsuarioDAO..."]
+    D --> M[("MySQL<br/>gestion_vuelos")]
+    T["Pruebas JUnit"] -.-> C
+    F["DaoFalso"] -. "reemplaza al DAO en las pruebas" .-> D

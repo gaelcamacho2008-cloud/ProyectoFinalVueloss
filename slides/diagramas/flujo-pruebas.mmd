@@ -1,0 +1,10 @@
+flowchart LR
+    A["Planificación<br/>alcance y casos"] --> B["Diseño<br/>precondiciones y datos"]
+    B --> C["Ejecución<br/>manual y JUnit"]
+    C --> D{"¿Pasó?"}
+    D -- "Sí" --> E["Aprobado<br/>con evidencia"]
+    D -- "No" --> F["Defecto<br/>reportado"]
+    F --> G["Corrección"]
+    G --> H["Prueba de<br/>regresión"]
+    H --> C
+    E --> I["Informe final"]
