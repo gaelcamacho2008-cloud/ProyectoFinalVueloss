@@ -1,0 +1,71 @@
+name: Generar presentación de testing
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'slides/**'
+      - '.github/workflows/slides.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Dibujar los diagramas (Mermaid a PNG)
+        run: |
+          mkdir -p slides/img
+          for f in slides/diagramas/*.mmd; do
+            n=$(basename "$f" .mmd)
+            docker run --rm -u "$(id -u):$(id -g)" -v "$PWD:/data" \
+              minlag/mermaid-cli -i "/data/$f" -o "/data/slides/img/$n.png" -b white -s 2
+          done
+
+      - name: Generar las diapositivas (HTML, PDF y PowerPoint)
+        run: |
+          marp() {
+            docker run --rm -e MARP_USER="$(id -u):$(id -g)" -e LANG="$LANG" \
+              -v "$PWD:/home/marp/app" marpteam/marp-cli \
+              slides/presentacion-testing.md --allow-local-files "$@"
+          }
+          marp --html -o slides/index.html
+          marp --pdf  -o slides/presentacion-testing.pdf
+          marp --pptx -o slides/presentacion-testing.pptx
+
+      - name: Guardar los archivos generados
+        uses: actions/upload-artifact@v4
+        with:
+          name: presentacion-testing
+          path: |
+            slides/index.html
+            slides/img/
+            slides/presentacion-testing.pdf
+            slides/presentacion-testing.pptx
+
+      # Solo si el repositorio es público (GitHub Pages gratis no funciona en privados)
+      - name: Preparar la página web
+        if: ${{ !github.event.repository.private }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: slides
+
+  publicar:
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
