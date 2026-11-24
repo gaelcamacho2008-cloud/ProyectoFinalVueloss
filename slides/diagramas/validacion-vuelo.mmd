@@ -1,0 +1,13 @@
+flowchart TD
+    A["Clic en GUARDAR"] --> B{"¿Campos obligatorios?"}
+    B -- "No" --> X["Mensaje de error<br/>el vuelo no se guarda"]
+    B -- "Sí" --> C{"¿Fecha y hora válidas?"}
+    C -- "No" --> X
+    C -- "Sí" --> D{"¿Llegada posterior<br/>a la salida?"}
+    D -- "No" --> X
+    D -- "Sí" --> E{"¿Duración coherente<br/>con la ruta?"}
+    E -- "No" --> X
+    E -- "Sí" --> F{"¿Avión libre<br/>en ese horario?"}
+    F -- "No" --> X
+    F -- "Sí" --> G["VueloDAO guarda en MySQL"]
+    G --> H["Se generan los asientos<br/>del avión"]
