@@ -14,7 +14,7 @@ verificarla. Lo que **no** se evaluó se declara como tal.
 | Característica | Estado | Evidencia principal |
 |---|---|---|
 | Adecuación funcional | Cumple | Reglas de negocio en `VueloControlador` y `TiqueteControlador`; pruebas JUnit |
-| Eficiencia de desempeño | Parcial | Medición de tiempos con `Auditoria.tiempo` (sección 4): inicio de sesión y listar vuelos cumplen el objetivo de 2 s; falta medir la compra de tiquete y el uso de recursos |
+| Eficiencia de desempeño | Parcial | Medición de tiempos con `Auditoria.tiempo` (sección 4): las tres operaciones cumplen el objetivo de 2 s; falta medir el uso de recursos (memoria y CPU) |
 | Compatibilidad | Parcial | Pruebas en Windows (NetBeans) y Linux (GitHub Actions) con Java 17; MySQL por JDBC estándar |
 | Usabilidad | Parcial | Mensajes de error claros en español; no se hicieron pruebas con usuarios |
 | Fiabilidad | Cumple | Transacciones con `commit`/`rollback` (`ReservaDAO`, `VueloDAO`, `AvionDAO`); pruebas automáticas en cada `push` |
@@ -108,7 +108,7 @@ reporta aparte y no entra en el promedio.
 |---|---|---|---|
 | Inicio de sesión | ≤ 2000 ms | 108 | Sí |
 | Listar vuelos | ≤ 2000 ms | 50 | Sí |
-| Compra de tiquete | ≤ 2000 ms | _pendiente_ | _pendiente_ |
+| Compra de tiquete | ≤ 2000 ms | 28 | Sí |
 
 Primera ejecución (en frío):
 
@@ -116,11 +116,14 @@ Primera ejecución (en frío):
 |---|---|
 | Inicio de sesión | 827 y 843 |
 | Listar vuelos | 435 |
+| Compra de tiquete | 51 |
 
 Detalle de las mediciones:
 
 - **Inicio de sesión:** 5 mediciones en caliente (108, 108, 107, 110, 106 ms).
 - **Listar vuelos:** 18 mediciones con 379 registros, entre 35 y 103 ms.
+- **Compra de tiquete:** 5 compras; la primera tardó 51 ms y las 4 siguientes
+  (31, 25, 30, 27 ms) promedian 28 ms.
 - Se excluyeron las pruebas automáticas (`usuario=usuario-prueba`) y las consultas
   sin resultados (0 registros, 28–43 ms).
 - El peor caso observado (843 ms, inicio de sesión en frío) usa menos de la mitad
