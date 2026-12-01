@@ -429,47 +429,15 @@ public class GestionAviones extends JFrame {
         return secciones;
     }
 
+    // La vista solo lee los textos del formulario; la validación y la creación
+    // de la sección las hace el controlador (AvionControlador.crearSeccion).
     private SeccionCabina leerSeccion(String etiqueta, String nombreClase, JTextField campoFilas, JTextField campoDistribucion) {
 
-        String filasTexto = campoFilas.getText().trim();
+        // Muestra la distribución en mayúsculas en el campo (solo presentación)
+        campoDistribucion.setText(campoDistribucion.getText().trim().toUpperCase());
 
-        if (filasTexto.isEmpty()) {
-            throw new IllegalArgumentException("Ingrese el número de filas de " + etiqueta + ".");
-        }
-
-        int filas;
-        try {
-            filas = Integer.parseInt(filasTexto);
-        } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException("Las filas de " + etiqueta + " deben ser un número.");
-        }
-
-        if (filas <= 0) {
-            throw new IllegalArgumentException("Las filas de " + etiqueta + " deben ser mayores que 0.");
-        }
-
-        String distribucion = campoDistribucion.getText().trim().toUpperCase();
-        campoDistribucion.setText(distribucion);
-
-        if (distribucion.isEmpty()) {
-            throw new IllegalArgumentException("Ingrese la distribución de " + etiqueta + ".");
-        }
-
-        if (!distribucion.matches("[A-Z-]+")) {
-            throw new IllegalArgumentException("La distribución de " + etiqueta + " solo puede tener letras y -.");
-        }
-
-        if (distribucion.startsWith("-") || distribucion.endsWith("-")) {
-            throw new IllegalArgumentException("La distribución de " + etiqueta + " no puede comenzar ni terminar con -.");
-        }
-
-        SeccionCabina seccion = new SeccionCabina(nombreClase, filas, distribucion);
-
-        if (seccion.asientosPorFila() <= 0) {
-            throw new IllegalArgumentException(etiqueta + " debe tener al menos un asiento por fila.");
-        }
-
-        return seccion;
+        return controlador.crearSeccion(etiqueta, nombreClase,
+                campoFilas.getText(), campoDistribucion.getText());
     }
 
     // =====================================================
@@ -729,16 +697,6 @@ public class GestionAviones extends JFrame {
             String aerolineaSeleccionada = cmbAerolineas.getSelectedItem().toString();
             int idAerolinea = Integer.parseInt(aerolineaSeleccionada.split(" - ")[0]);
 
-            if (modelo.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese el modelo del avión.");
-                return;
-            }
-
-            if (estado.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese el estado del avión.");
-                return;
-            }
-
             // Lee y valida las 2 o 3 secciones según los checkboxes marcados.
             List<SeccionCabina> secciones = leerSeccionesDesdeFormulario();
 
@@ -749,10 +707,9 @@ public class GestionAviones extends JFrame {
 
             int idAvion = controlador.crearAvionConClases(modelo, estado, idAerolinea, secciones);
 
-            int capacidadTotal = 0;
+            int capacidadTotal = controlador.calcularCapacidadTotal(secciones);
             StringBuilder resumen = new StringBuilder();
             for (SeccionCabina s : secciones) {
-                capacidadTotal += s.totalAsientos();
                 resumen.append("\n  - ").append(s.getNombreClase())
                         .append(": ").append(s.getFilas()).append(" filas x ")
                         .append(s.asientosPorFila()).append(" asientos = ")
@@ -815,16 +772,6 @@ public class GestionAviones extends JFrame {
             String aerolineaSeleccionada = cmbAerolineas.getSelectedItem().toString();
             int idAerolinea = Integer.parseInt(aerolineaSeleccionada.split(" - ")[0]);
 
-            if (modelo.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese el modelo del avión.");
-                return;
-            }
-
-            if (estado.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese el estado del avión.");
-                return;
-            }
-
             List<SeccionCabina> secciones = leerSeccionesDesdeFormulario();
 
             int confirmacion = JOptionPane.showConfirmDialog(
@@ -841,11 +788,7 @@ public class GestionAviones extends JFrame {
 
             controlador.editarAvionConClases(idAvionSeleccionado, modelo, estado, idAerolinea, secciones);
 
-            int capacidadTotal = 0;
-            for (SeccionCabina s : secciones) {
-                capacidadTotal += s.totalAsientos();
-            }
-            txtCapacidad.setText(String.valueOf(capacidadTotal));
+            txtCapacidad.setText(String.valueOf(controlador.calcularCapacidadTotal(secciones)));
 
             cargarAviones();
             seleccionarAvionEnCombo(idAvionSeleccionado);
