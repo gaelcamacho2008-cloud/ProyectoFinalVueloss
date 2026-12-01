@@ -2,6 +2,7 @@ package controlador;
 
 import java.sql.SQLException;
 import java.util.List;
+import modelo.Auditoria;
 import modelo.Usuario;
 import modelo.dao.UsuarioDAO;
 
@@ -32,6 +33,7 @@ public class UsuarioControlador {
     public void guardarUsuario(Usuario usuario) throws SQLException {
         validar(usuario, true);
         usuarioDAO.insertar(usuario);
+        Auditoria.info("Usuario creado: " + usuario.getNombreUsuario() + " (rol " + usuario.getRol() + ")");
     }
 
     // Método para actualizar la información de un usuario existente, indicando si se requiere actualizar también la contraseña
@@ -48,6 +50,8 @@ public class UsuarioControlador {
         }
 
         usuarioDAO.actualizar(usuario, cambiarContrasena);
+        Auditoria.info("Usuario actualizado: " + usuario.getNombreUsuario()
+                + (cambiarContrasena ? " (con cambio de contraseña)" : ""));
     }
 
     // Método privado auxiliar para validar que el nombre de usuario, el rol y (de ser requerido) la contraseña no estén vacíos
@@ -74,6 +78,7 @@ public class UsuarioControlador {
         // Impide eliminar al último administrador activo
         protegerUltimoAdministrador(idUsuario);
         usuarioDAO.eliminar(idUsuario);
+        Auditoria.info("Usuario eliminado: id=" + idUsuario);
     }
 
     // Método privado auxiliar que lanza una excepción si el usuario indicado es el único administrador activo que queda en el sistema

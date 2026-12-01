@@ -2,6 +2,7 @@ package controlador;
 
 import java.sql.SQLException;
 import java.util.List;
+import modelo.Auditoria;
 import modelo.Reserva;
 import modelo.dao.ReservaDAO;
 
@@ -35,5 +36,6 @@ public class ConsultaReservaControlador {
     // Método para eliminar una reserva de la base de datos haciendo uso de su ID
     public void eliminar(int idReserva) throws SQLException {
         reservaDAO.eliminar(idReserva);
+        Auditoria.info("Reserva eliminada: id=" + idReserva);
     }
 }

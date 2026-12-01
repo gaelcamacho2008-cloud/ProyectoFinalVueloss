@@ -3,6 +3,7 @@ package vista;
 import controlador.UsuarioControlador;
 import java.sql.SQLException;
 import javax.swing.JOptionPane;
+import modelo.Auditoria;
 import modelo.Usuario;
 
 /*
@@ -201,12 +202,16 @@ public class Loginn extends javax.swing.JFrame {
 
         try {
             // Llama al controlador para verificar las credenciales consultando en la base de datos
+            long inicio = System.nanoTime();
             Usuario autenticado = controlador.iniciarSesion(usuario, contraseña);
+            Auditoria.tiempo("Inicio de sesión", inicio);
 
             // Si el método retorna un objeto usuario válido (las credenciales son correctas)...
             if (autenticado != null) {
 
                 intentosFallidos = 0;
+                Auditoria.establecerUsuario(autenticado.getNombreUsuario());
+                Auditoria.info("Login correcto");
                 JOptionPane.showMessageDialog(this,
                         "Bienvenido " + usuario); // Muestra un mensaje de bienvenida personalizado
 
@@ -221,6 +226,7 @@ public class Loginn extends javax.swing.JFrame {
                         "Usuario o contraseña incorrectos"); // Muestra mensaje de error de autenticación
 
                 intentosFallidos++;
+                Auditoria.alerta("Login fallido para el usuario '" + usuario + "' (intento " + intentosFallidos + ")");
                 if (intentosFallidos >= MAX_INTENTOS) {
                     bloquearIngreso();
                 }

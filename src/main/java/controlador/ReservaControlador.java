@@ -2,6 +2,7 @@ package controlador;
 
 import java.sql.SQLException;
 import java.util.List;
+import modelo.Auditoria;
 import modelo.Reserva;
 import modelo.Tiquete;
 import modelo.dao.ReservaDAO;
@@ -36,7 +37,11 @@ public class ReservaControlador {
     // El vuelo se toma del tiquete porque este aún no existe en la base de datos al validar.
     public int comprar(Tiquete t, Reserva r) throws SQLException {
         validarUnAsientoPorPasajero(r, t.getIdVuelo());
-        return reservaDAO.comprar(t, r);
+        long inicio = System.nanoTime();
+        int id = reservaDAO.comprar(t, r);
+        Auditoria.tiempo("Compra de tiquete", inicio);
+        Auditoria.info("Compra de tiquete " + t.getNumeroTiquete() + ": reserva id=" + id + ", total=" + t.getTotalPagar());
+        return id;
     }
 
     // Método para actualizar una reserva existente, aplicando de igual forma la validación de asiento
@@ -135,5 +140,6 @@ public class ReservaControlador {
     // Método para eliminar una reserva de la base de datos usando su identificador
     public void eliminar(int idReserva) throws SQLException {
         reservaDAO.eliminar(idReserva);
+        Auditoria.info("Reserva eliminada: id=" + idReserva);
     }
 }

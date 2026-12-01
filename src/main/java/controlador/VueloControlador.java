@@ -9,6 +9,7 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import modelo.Auditoria;
 import modelo.DuracionRuta;
 import modelo.Reloj;
 import modelo.Ruta;
@@ -50,7 +51,10 @@ public class VueloControlador {
 
     // Método para listar todos los vuelos aplicando un filtro de búsqueda textual
     public List<Vuelo> listar(String filtro) throws SQLException {
-        return vueloDAO.listar(filtro);
+        long inicio = System.nanoTime();
+        List<Vuelo> lista = vueloDAO.listar(filtro);
+        Auditoria.tiempo("Listar vuelos (" + lista.size() + " registros)", inicio);
+        return lista;
     }
 
     // Método para buscar y retornar un vuelo en específico utilizando su ID
@@ -86,7 +90,9 @@ public class VueloControlador {
         Vuelo v = construirYValidar(0, numeroVuelo, tipoVuelo, idRuta,
                 fechaSalida, horaSalida, fechaLlegada, horaLlegada, estado, idAvion);
 
-        return vueloDAO.insertar(v);
+        int id = vueloDAO.insertar(v);
+        Auditoria.info("Vuelo creado: id=" + id + ", número=" + numeroVuelo);
+        return id;
     }
 
     // Método para actualizar un vuelo existente tras validar toda su información y restricciones
@@ -98,11 +104,13 @@ public class VueloControlador {
                 fechaSalida, horaSalida, fechaLlegada, horaLlegada, estado, idAvion);
 
         vueloDAO.actualizar(v);
+        Auditoria.info("Vuelo actualizado: id=" + idVuelo + ", número=" + numeroVuelo);
     }
 
     // Método para eliminar un vuelo de la base de datos haciendo uso de su ID
     public void eliminar(int idVuelo) throws SQLException {
         vueloDAO.eliminar(idVuelo);
+        Auditoria.info("Vuelo eliminado: id=" + idVuelo);
     }
 
     // Método privado auxiliar que valida rigurosamente todas las reglas de negocio, disponibilidad del avión y coherencia de fechas/horarios de un vuelo

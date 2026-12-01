@@ -181,9 +181,21 @@ Las pruebas funcionales de Gestión de Vuelos (10 casos) están en el documento 
 
 ---
 
+## 🔐 Calidad y seguridad (ISO/IEC 25010)
+
+- **Credenciales:** la clave de la base de datos se lee de la variable de entorno `DB_PASS` (y el usuario de `DB_USER`); no se guarda en el código.
+- **Responsabilidad:** `modelo/Auditoria.java` registra en `logs/auditoria.0.log` quién hizo qué y cuándo (login, compras, altas, cambios y bajas de vuelos y usuarios).
+- **Tiempo de respuesta:** el mismo registro anota cuántos milisegundos tardan el inicio de sesión, el listado de vuelos y la compra de tiquetes.
+- La carpeta `logs/` no se sube a GitHub (está en `.gitignore`).
+
+El detalle y las evidencias por característica están en [docs/calidad-ISO-25010.md](docs/calidad-ISO-25010.md).
+
+---
+
 ## 📚 Documentación
 
 - [Proceso de testing](docs/proceso-testing.md)
+- [Evaluación de calidad ISO/IEC 25010](docs/calidad-ISO-25010.md)
 - [Documento de testing (PDF)](docs/Documentacion_Testing_Vuelos_y_Usuario_TodoCode.pdf)
 - [Cómo subir el proyecto a GitHub con NetBeans](docs/subir-a-github-con-netbeans.md)
 

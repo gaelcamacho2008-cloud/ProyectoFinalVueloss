@@ -3,6 +3,7 @@ package controlador;
 import java.math.BigDecimal;
 import java.sql.SQLException;
 import java.util.List;
+import modelo.Auditoria;
 import modelo.Tiquete;
 import modelo.dao.TiqueteDAO;
 
@@ -56,6 +57,7 @@ public class TiqueteControlador {
             throw new IllegalArgumentException("Seleccione un tiquete para eliminar.");
         }
         tiqueteDAO.eliminar(idTiquete);
+        Auditoria.info("Tiquete eliminado: id=" + idTiquete);
     }
 
     // Método privado auxiliar que valida las reglas de negocio del tiquete y construye el objeto correspondiente

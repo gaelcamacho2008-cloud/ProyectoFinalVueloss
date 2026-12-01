@@ -1,0 +1,13 @@
+2026-12-01 15:13:57 INFO    usuario=usuario-prueba | accion-falsa INFO usuario=otro | Login correcto
+2026-12-01 15:13:57 INFO    usuario=usuario-prueba | TIEMPO Operacion de prueba = 0 ms
+2026-12-01 15:13:57 INFO    usuario=usuario-prueba | Accion de prueba 123
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario eliminado: id=2
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario actualizado: luis
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario actualizado: ana
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario actualizado: ana
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario actualizado: ana
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario creado: ana (rol Empleado)
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario eliminado: id=1
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario actualizado: ana
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario actualizado: ana
+2026-12-01 15:13:58 INFO    usuario=usuario-prueba | Usuario actualizado: ana (con cambio de contraseña)
