@@ -129,8 +129,11 @@ Detalle de las mediciones:
 - El peor caso observado (843 ms, inicio de sesión en frío) usa menos de la mitad
   del tiempo permitido.
 
-Condiciones de la medición: 379 vuelos de prueba, mediciones del 2026-12-01.
-_Pendiente completar:_ equipo (procesador y RAM) y versión de MySQL.
+Condiciones de la medición: 379 vuelos de prueba, mediciones del 2026-12-01,
+sistema Windows de 64 bits (x86_64), MySQL Community Server (GPL) administrado
+con MySQL Workbench 26.7.0 y MySQL Shell 26.7.1.
+_Pendiente completar:_ procesador y RAM del equipo, y la versión exacta del
+servidor MySQL.
 
 ## 5. Compatibilidad
 
