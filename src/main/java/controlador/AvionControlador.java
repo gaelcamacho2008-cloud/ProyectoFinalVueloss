@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import modelo.Aerolinea;
 import modelo.Avion;
+import modelo.SeccionCabina;
 import modelo.dao.AerolineaDAO;
 import modelo.dao.AvionDAO;
 
@@ -46,231 +47,155 @@ public class AvionControlador {
         return avionDAO.obtenerConfiguracionCompleta(idAvion);
     }
 
-    /**
-     * Secciones (Primera, Segunda, Economica...) con las que se armo la cabina
-     * de un avion ya guardado.
-     */
     // Método para recuperar las secciones de cabina configuradas en un avión existente
-    public List<modelo.SeccionCabina> obtenerSeccionesCabina(int idAvion) throws SQLException {
+    public List<SeccionCabina> obtenerSeccionesCabina(int idAvion) throws SQLException {
         return avionDAO.obtenerSeccionesCabina(idAvion);
     }
 
-    // Método para crear un avión básico con una sola distribución uniforme de asientos
-    public int crearAvion(String modelo, int filas, String distribucion, String estado, int idAerolinea)
-            throws SQLException {
+    // =====================================================
+    // VALIDACIONES Y CÁLCULOS (antes estaban repetidos en la vista y en el controlador)
+    // =====================================================
+    /**
+     * Convierte los textos del formulario (filas y distribución) en una
+     * SeccionCabina ya validada. La distribución se normaliza a mayúsculas.
+     *
+     * @param etiqueta nombre que se muestra al usuario en los mensajes
+     * (ej. "Primera clase")
+     * @param nombreClase nombre interno de la clase (ej. "Primera")
+     */
+    public SeccionCabina crearSeccion(String etiqueta, String nombreClase,
+            String filasTexto, String distribucionTexto) {
 
-        // Valida que la distribución contenga únicamente letras permitidas y guiones
-        if (!distribucion.matches("[A-Za-z-]+")) {
-            throw new IllegalArgumentException("La distribución solo puede contener letras y -");
+        String filasLimpio = filasTexto == null ? "" : filasTexto.trim();
+        if (filasLimpio.isEmpty()) {
+            throw new IllegalArgumentException("Ingrese el número de filas de " + etiqueta + ".");
         }
 
-        // Calcula la cantidad de asientos por fila omitiendo los guiones (pasillos)
-        int asientosPorFila = 0;
-        for (int i = 0; i < distribucion.length(); i++) {
-            if (distribucion.charAt(i) != '-') {
-                asientosPorFila++;
-            }
+        int filas;
+        try {
+            filas = Integer.parseInt(filasLimpio);
+        } catch (NumberFormatException ex) {
+            throw new IllegalArgumentException("Las filas de " + etiqueta + " deben ser un número.");
         }
 
-        // Crea y configura el objeto Avion con los datos provistos
-        Avion avion = new Avion();
-        avion.setModelo(modelo);
-        avion.setCapacidadTotal(filas * asientosPorFila);
-        avion.setEstado(estado);
-        avion.setIdAerolinea(idAerolinea);
+        String distribucion = distribucionTexto == null ? "" : distribucionTexto.trim().toUpperCase();
+        if (distribucion.isEmpty()) {
+            throw new IllegalArgumentException("Ingrese la distribución de " + etiqueta + ".");
+        }
 
-        // Envía los datos al DAO para crear el avión junto con sus asientos generados
-        return avionDAO.crearAvionConAsientos(avion, filas, distribucion);
+        SeccionCabina seccion = new SeccionCabina(nombreClase, filas, distribucion);
+        validarSeccion(seccion, etiqueta);
+        return seccion;
     }
 
-    /**
-     * Crea un avion con varias clases de cabina (Primera, Segunda,
-     * Economica...). Cada seccion ya trae validada su propia distribucion
-     * (letras y -). La capacidad total se calcula sumando los asientos de todas
-     * las secciones.
-     *
-     * @param secciones al menos una (normalmente Economica, mas Primera y/o
-     * Segunda si se incluyen)
-     * @return el id del avion creado
-     */
-    // Método para crear un avión avanzado estructurado con múltiples clases o secciones de cabina
-    public int crearAvionConClases(String modelo, String estado, int idAerolinea,
-            List<modelo.SeccionCabina> secciones) throws SQLException {
+    // Valida una sección: filas > 0, solo letras y guiones, sin guion al inicio/fin y con al menos un asiento por fila
+    private void validarSeccion(SeccionCabina seccion, String etiqueta) {
 
-        // Verifica que el modelo del avión no esté vacío
+        if (seccion.getFilas() <= 0) {
+            throw new IllegalArgumentException("Las filas de " + etiqueta + " deben ser mayores que 0.");
+        }
+
+        String distribucion = seccion.getDistribucion();
+
+        if (distribucion == null || !distribucion.matches("[A-Za-z-]+")) {
+            throw new IllegalArgumentException("La distribución de " + etiqueta + " solo puede tener letras y -.");
+        }
+
+        if (distribucion.startsWith("-") || distribucion.endsWith("-")) {
+            throw new IllegalArgumentException("La distribución de " + etiqueta + " no puede comenzar ni terminar con -.");
+        }
+
+        if (seccion.asientosPorFila() <= 0) {
+            throw new IllegalArgumentException(etiqueta + " debe tener al menos un asiento por fila.");
+        }
+    }
+
+    // Suma los asientos de todas las secciones (la vista la usa para mostrar la capacidad total)
+    public int calcularCapacidadTotal(List<SeccionCabina> secciones) {
+        int capacidadTotal = 0;
+        for (SeccionCabina seccion : secciones) {
+            capacidadTotal += seccion.totalAsientos();
+        }
+        return capacidadTotal;
+    }
+
+    // Valida los datos comunes de crear y editar un avión
+    private void validarAvion(String modelo, String estado, List<SeccionCabina> secciones) {
+
         if (modelo == null || modelo.trim().isEmpty()) {
             throw new IllegalArgumentException("Ingrese el modelo del avión.");
         }
 
-        // Verifica que el estado del avión no esté vacío
         if (estado == null || estado.trim().isEmpty()) {
             throw new IllegalArgumentException("Ingrese el estado del avión.");
         }
 
-        // Valida que se haya especificado al menos una sección de cabina
         if (secciones == null || secciones.isEmpty()) {
             throw new IllegalArgumentException("El avión debe tener al menos una clase de cabina.");
         }
 
-        int capacidadTotal = 0;
-
-        // Recorre cada sección de cabina para validar su integridad y calcular la capacidad total
-        for (modelo.SeccionCabina seccion : secciones) {
-
-            if (seccion.getFilas() <= 0) {
-                throw new IllegalArgumentException(
-                        "Las filas de " + seccion.getNombreClase() + " deben ser mayores que 0.");
-            }
-
-            if (seccion.getDistribucion() == null || !seccion.getDistribucion().matches("[A-Za-z-]+")) {
-                throw new IllegalArgumentException(
-                        "La distribución de " + seccion.getNombreClase() + " solo puede contener letras y -");
-            }
-
-            if (seccion.asientosPorFila() <= 0) {
-                throw new IllegalArgumentException(
-                        "La clase " + seccion.getNombreClase() + " debe tener al menos un asiento por fila.");
-            }
-
-            capacidadTotal += seccion.totalAsientos();
+        for (SeccionCabina seccion : secciones) {
+            validarSeccion(seccion, seccion.getNombreClase());
         }
+    }
 
-        // Construye el objeto Avion con la capacidad total calculada de todas las clases
+    // Arma el objeto Avion con los datos ya validados (idAvion = 0 cuando es nuevo)
+    private Avion construirAvion(int idAvion, String modelo, String estado, int idAerolinea,
+            List<SeccionCabina> secciones) {
+
         Avion avion = new Avion();
+        avion.setIdAvion(idAvion);
         avion.setModelo(modelo.trim());
-        avion.setCapacidadTotal(capacidadTotal);
+        avion.setCapacidadTotal(calcularCapacidadTotal(secciones));
         avion.setEstado(estado.trim());
         avion.setIdAerolinea(idAerolinea);
+        return avion;
+    }
 
-        // Ordena al DAO guardar el avión con sus respectivas secciones múltiples
+    // =====================================================
+    // CREAR / EDITAR / ELIMINAR
+    // =====================================================
+    /**
+     * Crea un avión con varias clases de cabina (Primera, Segunda,
+     * Económica...). La capacidad total se calcula sumando los asientos de
+     * todas las secciones.
+     *
+     * @return el id del avión creado
+     */
+    public int crearAvionConClases(String modelo, String estado, int idAerolinea,
+            List<SeccionCabina> secciones) throws SQLException {
+
+        validarAvion(modelo, estado, secciones);
+        Avion avion = construirAvion(0, modelo, estado, idAerolinea, secciones);
         return avionDAO.crearAvionConAsientos(avion, secciones);
     }
 
     /**
-     * Edita un avion ya existente: actualiza modelo, estado, aerolinea y
-     * reconstruye por completo su configuracion de asientos con las nuevas
-     * filas/distribucion.
+     * Edita un avión existente y reconstruye por completo sus asientos y
+     * configuración con las nuevas secciones.
      */
-    // Método para modificar los datos básicos y la distribución estándar de un avión ya existente
-    public void editarAvion(int idAvion, String modelo, int filas, String distribucion, String estado,
-            int idAerolinea) throws SQLException {
-
-        if (modelo == null || modelo.trim().isEmpty()) {
-            throw new IllegalArgumentException("Ingrese el modelo del avión.");
-        }
-
-        if (estado == null || estado.trim().isEmpty()) {
-            throw new IllegalArgumentException("Ingrese el estado del avión.");
-        }
-
-        if (filas <= 0) {
-            throw new IllegalArgumentException("El número de filas debe ser mayor que 0.");
-        }
-
-        if (!distribucion.matches("[A-Za-z-]+")) {
-            throw new IllegalArgumentException("La distribución solo puede contener letras y -");
-        }
-
-        int asientosPorFila = 0;
-        for (int i = 0; i < distribucion.length(); i++) {
-            if (distribucion.charAt(i) != '-') {
-                asientosPorFila++;
-            }
-        }
-
-        if (asientosPorFila <= 0) {
-            throw new IllegalArgumentException("La distribución debe tener al menos un asiento por fila.");
-        }
-
-        // Instancia el objeto avión con la información actualizada
-        Avion avion = new Avion();
-        avion.setIdAvion(idAvion);
-        avion.setModelo(modelo.trim());
-        avion.setCapacidadTotal(filas * asientosPorFila);
-        avion.setEstado(estado.trim());
-        avion.setIdAerolinea(idAerolinea);
-
-        // Ejecuta la actualización de la estructura de asientos y datos del avión en la base de datos
-        avionDAO.actualizarAvionConAsientos(avion, filas, distribucion);
-    }
-
-    /**
-     * Edita un avion ya existente que tiene varias clases de cabina (Primera,
-     * Segunda, Economica...). Reconstruye por completo los
-     * asientos/configuracion con las nuevas secciones.
-     *
-     * @param idAvion id del avion a editar
-     * @param secciones al menos una (normalmente Economica, mas Primera y/o
-     * Segunda si se incluyen)
-     */
-    // Método para editar un avión existente que posee múltiples clases o secciones de cabina
     public void editarAvionConClases(int idAvion, String modelo, String estado, int idAerolinea,
-            List<modelo.SeccionCabina> secciones) throws SQLException {
+            List<SeccionCabina> secciones) throws SQLException {
 
-        if (modelo == null || modelo.trim().isEmpty()) {
-            throw new IllegalArgumentException("Ingrese el modelo del avión.");
-        }
-
-        if (estado == null || estado.trim().isEmpty()) {
-            throw new IllegalArgumentException("Ingrese el estado del avión.");
-        }
-
-        if (secciones == null || secciones.isEmpty()) {
-            throw new IllegalArgumentException("El avión debe tener al menos una clase de cabina.");
-        }
-
-        int capacidadTotal = 0;
-
-        // Valida cada sección nueva y recalcula la capacidad total de pasajeros
-        for (modelo.SeccionCabina seccion : secciones) {
-
-            if (seccion.getFilas() <= 0) {
-                throw new IllegalArgumentException(
-                        "Las filas de " + seccion.getNombreClase() + " deben ser mayores que 0.");
-            }
-
-            if (seccion.getDistribucion() == null || !seccion.getDistribucion().matches("[A-Za-z-]+")) {
-                throw new IllegalArgumentException(
-                        "La distribución de " + seccion.getNombreClase() + " solo puede contener letras y -");
-            }
-
-            if (seccion.asientosPorFila() <= 0) {
-                throw new IllegalArgumentException(
-                        "La clase " + seccion.getNombreClase() + " debe tener al menos un asiento por fila.");
-            }
-
-            capacidadTotal += seccion.totalAsientos();
-        }
-
-        Avion avion = new Avion();
-        avion.setIdAvion(idAvion);
-        avion.setModelo(modelo.trim());
-        avion.setCapacidadTotal(capacidadTotal);
-        avion.setEstado(estado.trim());
-        avion.setIdAerolinea(idAerolinea);
-
-        // Actualiza el avión y sus clases correspondientes mediante el DAO
+        validarAvion(modelo, estado, secciones);
+        Avion avion = construirAvion(idAvion, modelo, estado, idAerolinea, secciones);
         avionDAO.actualizarAvionConAsientos(avion, secciones);
     }
 
     /**
-     * Elimina un avion. No se permite eliminar un avion que ya tiene vuelos
+     * Elimina un avión. No se permite eliminar un avión que ya tiene vuelos
      * programados, para no dejar datos huérfanos.
      */
-    // Método para eliminar un avión tras verificar que no tenga vuelos activos o programados asociados
     public void eliminarAvion(int idAvion) throws SQLException {
 
-        // Consulta si el avión tiene vuelos vinculados en el sistema
         int vuelosAsociados = avionDAO.contarVuelosPorAvion(idAvion);
 
-        // Si existen vuelos vinculados, bloquea la eliminación lanzando una excepción
         if (vuelosAsociados > 0) {
             throw new IllegalArgumentException(
                     "No se puede eliminar: este avión tiene " + vuelosAsociados
                     + " vuelo(s) programado(s). Elimine primero esos vuelos.");
         }
 
-        // Si no tiene dependencias, procede a eliminar el avión
         avionDAO.eliminarAvion(idAvion);
     }
 }

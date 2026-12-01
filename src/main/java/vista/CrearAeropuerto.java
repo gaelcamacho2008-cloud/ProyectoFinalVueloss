@@ -18,6 +18,8 @@ import modelo.Aeropuerto;
  */
 public class CrearAeropuerto extends javax.swing.JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(CrearAeropuerto.class.getName());
+
     // Modelo de la tabla para gestionar dinámicamente las filas, columnas y datos de los aeropuertos
     DefaultTableModel modeloTabla = new DefaultTableModel();
 
@@ -104,7 +106,7 @@ public class CrearAeropuerto extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al cargar aeropuertos: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarAeropuertos", e);
         }
     }
 
@@ -128,7 +130,7 @@ public class CrearAeropuerto extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al guardar aeropuerto: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en guardarAeropuerto", e);
         }
     }
 
@@ -158,7 +160,7 @@ public class CrearAeropuerto extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al editar aeropuerto: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en editarAeropuerto", e);
         }
     }
 
@@ -194,7 +196,7 @@ public class CrearAeropuerto extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this,
                     "Error al eliminar aeropuerto. Verifique que no tenga rutas asociadas.\n"
                     + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en eliminarAeropuerto", e);
         }
     }
 

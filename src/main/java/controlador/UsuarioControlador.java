@@ -7,7 +7,7 @@ import modelo.dao.UsuarioDAO;
 
 public class UsuarioControlador {
 
-    // Instancia del DAO para gestionar las operaciones de usuarios en la base de datos[cite: 2]
+    // Instancia del DAO para gestionar las operaciones de usuarios en la base de datos
     private final UsuarioDAO usuarioDAO;
 
     // Constructor por defecto: usa el DAO real conectado a la base de datos (el programa funciona igual que antes)
@@ -23,18 +23,18 @@ public class UsuarioControlador {
     // Nombre del rol que se considera administrador
     private static final String ROL_ADMINISTRADOR = "Administrador";
 
-    // Método para listar los usuarios registrados, permitiendo aplicar un filtro de búsqueda textual[cite: 2]
+    // Método para listar los usuarios registrados, permitiendo aplicar un filtro de búsqueda textual
     public List<Usuario> listarUsuarios(String filtro) throws SQLException {
         return usuarioDAO.listar(filtro);
     }
 
-    // Método para registrar un nuevo usuario previa validación de sus datos y exigiendo contraseña[cite: 2]
+    // Método para registrar un nuevo usuario previa validación de sus datos y exigiendo contraseña
     public void guardarUsuario(Usuario usuario) throws SQLException {
         validar(usuario, true);
         usuarioDAO.insertar(usuario);
     }
 
-    // Método para actualizar la información de un usuario existente, indicando si se requiere actualizar también la contraseña[cite: 2]
+    // Método para actualizar la información de un usuario existente, indicando si se requiere actualizar también la contraseña
     public void actualizarUsuario(Usuario usuario, boolean cambiarContrasena) throws SQLException {
         validar(usuario, cambiarContrasena);
 
@@ -50,23 +50,26 @@ public class UsuarioControlador {
         usuarioDAO.actualizar(usuario, cambiarContrasena);
     }
 
-    // Método privado auxiliar para validar que el nombre de usuario, el rol y (de ser requerido) la contraseña no estén vacíos[cite: 2]
+    // Método privado auxiliar para validar que el nombre de usuario, el rol y (de ser requerido) la contraseña no estén vacíos
     private void validar(Usuario u, boolean exigirContrasena) {
         requerir(u.getNombreUsuario(), "El nombre de usuario");
         requerir(u.getRol(), "El rol");
         if (exigirContrasena) {
             requerir(u.getContrasena(), "La contraseña");
+            if (u.getContrasena().trim().length() < 8) {
+                throw new IllegalArgumentException("La contraseña debe tener al menos 8 caracteres");
+            }
         }
     }
 
-    // Método privado estático auxiliar para comprobar que un valor de texto no sea nulo, esté vacío o contenga solo espacios[cite: 2]
+    // Método privado estático auxiliar para comprobar que un valor de texto no sea nulo, esté vacío o contenga solo espacios
     private static void requerir(String valor, String campo) {
         if (valor == null || valor.trim().isEmpty()) {
             throw new IllegalArgumentException(campo + " no puede estar vacío ni solo espacios");
         }
     }
 
-    // Método para eliminar un usuario de la base de datos haciendo uso de su identificador único (ID)[cite: 2]
+    // Método para eliminar un usuario de la base de datos haciendo uso de su identificador único (ID)
     public void eliminarUsuario(int idUsuario) throws SQLException {
         // Impide eliminar al último administrador activo
         protegerUltimoAdministrador(idUsuario);
@@ -81,7 +84,7 @@ public class UsuarioControlador {
         }
     }
 
-    // Método para autenticar y permitir el inicio de sesión verificando credenciales y comprobando que el estado no sea inactivo[cite: 2]
+    // Método para autenticar y permitir el inicio de sesión verificando credenciales y comprobando que el estado no sea inactivo
     public Usuario iniciarSesion(String nombreUsuario, String contrasena) throws SQLException {
 
         Usuario u = usuarioDAO.validarCredenciales(nombreUsuario, contrasena);

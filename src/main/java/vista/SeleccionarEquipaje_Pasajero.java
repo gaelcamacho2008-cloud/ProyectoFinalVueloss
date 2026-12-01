@@ -21,6 +21,8 @@ import modelo.EquipajePasajero; // Importa la clase modelo EquipajePasajero que 
 
 public class SeleccionarEquipaje_Pasajero extends javax.swing.JFrame { // Declara la clase principal de selección de equipaje que hereda de JFrame
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(SeleccionarEquipaje_Pasajero.class.getName());
+
     // Instancia del controlador de equipaje para comunicarse con la base de datos
     private final EquipajePasajeroControlador controlador = new EquipajePasajeroControlador();
 
@@ -178,7 +180,7 @@ public class SeleccionarEquipaje_Pasajero extends javax.swing.JFrame { // Declar
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this,
                     "Error al guardar equipaje: " + ex.getMessage());
-            ex.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en seleccionarPlan", ex);
         }
     }
 

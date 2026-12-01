@@ -26,6 +26,8 @@ import modelo.Usuario;
 // Declaración de la clase pública GestionUsuarios que extiende de JFrame (ventana principal)
 public class GestionUsuarios extends javax.swing.JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(GestionUsuarios.class.getName());
+
     // Creación del modelo de la tabla para administrar sus filas y columnas de manera dinámica
     DefaultTableModel modeloTabla = new DefaultTableModel();
 
@@ -130,7 +132,7 @@ public class GestionUsuarios extends javax.swing.JFrame {
             // Muestra un mensaje emergente si ocurre un error de base de datos al cargar los usuarios
             JOptionPane.showMessageDialog(this,
                     "Error al cargar usuarios: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarUsuarios", e);
         }
     }
 
@@ -189,7 +191,7 @@ public class GestionUsuarios extends javax.swing.JFrame {
             // Muestra un mensaje si ocurre un error SQL durante la inserción
             JOptionPane.showMessageDialog(this,
                     "Error al guardar usuario: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en guardarUsuario", e);
         }
     }
 
@@ -241,7 +243,7 @@ public class GestionUsuarios extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al editar usuario: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en editarUsuario", e);
         } catch (IllegalStateException e) {
             // Regla de negocio: siempre debe quedar al menos un administrador activo
             JOptionPane.showMessageDialog(this, e.getMessage(),
@@ -284,7 +286,7 @@ public class GestionUsuarios extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al eliminar usuario: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en eliminarUsuario", e);
         } catch (IllegalStateException e) {
             // Regla de negocio: siempre debe quedar al menos un administrador activo
             JOptionPane.showMessageDialog(this, e.getMessage(),

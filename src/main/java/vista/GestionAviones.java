@@ -37,6 +37,8 @@ import modelo.SeccionCabina;
  */
 public class GestionAviones extends JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(GestionAviones.class.getName());
+
     // =====================================================
     // CONTROLADOR
     // =====================================================
@@ -429,47 +431,15 @@ public class GestionAviones extends JFrame {
         return secciones;
     }
 
+    // La vista solo lee los textos del formulario; la validación y la creación
+    // de la sección las hace el controlador (AvionControlador.crearSeccion).
     private SeccionCabina leerSeccion(String etiqueta, String nombreClase, JTextField campoFilas, JTextField campoDistribucion) {
 
-        String filasTexto = campoFilas.getText().trim();
+        // Muestra la distribución en mayúsculas en el campo (solo presentación)
+        campoDistribucion.setText(campoDistribucion.getText().trim().toUpperCase());
 
-        if (filasTexto.isEmpty()) {
-            throw new IllegalArgumentException("Ingrese el número de filas de " + etiqueta + ".");
-        }
-
-        int filas;
-        try {
-            filas = Integer.parseInt(filasTexto);
-        } catch (NumberFormatException ex) {
-            throw new IllegalArgumentException("Las filas de " + etiqueta + " deben ser un número.");
-        }
-
-        if (filas <= 0) {
-            throw new IllegalArgumentException("Las filas de " + etiqueta + " deben ser mayores que 0.");
-        }
-
-        String distribucion = campoDistribucion.getText().trim().toUpperCase();
-        campoDistribucion.setText(distribucion);
-
-        if (distribucion.isEmpty()) {
-            throw new IllegalArgumentException("Ingrese la distribución de " + etiqueta + ".");
-        }
-
-        if (!distribucion.matches("[A-Z-]+")) {
-            throw new IllegalArgumentException("La distribución de " + etiqueta + " solo puede tener letras y -.");
-        }
-
-        if (distribucion.startsWith("-") || distribucion.endsWith("-")) {
-            throw new IllegalArgumentException("La distribución de " + etiqueta + " no puede comenzar ni terminar con -.");
-        }
-
-        SeccionCabina seccion = new SeccionCabina(nombreClase, filas, distribucion);
-
-        if (seccion.asientosPorFila() <= 0) {
-            throw new IllegalArgumentException(etiqueta + " debe tener al menos un asiento por fila.");
-        }
-
-        return seccion;
+        return controlador.crearSeccion(etiqueta, nombreClase,
+                campoFilas.getText(), campoDistribucion.getText());
     }
 
     // =====================================================
@@ -496,218 +466,11 @@ public class GestionAviones extends JFrame {
     }
 
     // =====================================================
-    // ESTILO VISUAL POR CLASE
-    // (asientos grandes en Primera, medianos en Segunda,
-    //  pequeños y compactos en Económica)
-    // =====================================================
-
-    private Dimension tamanoAsiento(String clase) {
-        switch (clase) {
-            case CLASE_PRIMERA:
-                return new Dimension(72, 56);
-            case CLASE_SEGUNDA:
-                return new Dimension(58, 44);
-            default:
-                return new Dimension(42, 32);
-        }
-    }
-
-    private Color colorAsiento(String clase) {
-        switch (clase) {
-            case CLASE_PRIMERA:
-                return new Color(224, 225, 221);   // dorado
-            case CLASE_SEGUNDA:
-                return new Color(224, 225, 221);  // azul claro
-            default:
-                return new Color(119, 141, 169);  // verde suave
-        }
-    }
-
-    private int tamanoLetraAsiento(String clase) {
-        switch (clase) {
-            case CLASE_PRIMERA:
-                return 15;
-            case CLASE_SEGUNDA:
-                return 12;
-            default:
-                return 10;
-        }
-    }
-
-    private Color colorTituloSeccion(String clase) {
-        switch (clase) {
-            case CLASE_PRIMERA:
-                return new Color(27, 38, 59);
-            case CLASE_SEGUNDA:
-                return new Color(65, 90, 119);
-            default:
-                return new Color(13, 27, 42);
-        }
-    }
-
-    // =====================================================
-    // CREAR CABINA VISUAL: 2 paneles agrupados, uno debajo del otro
-    //   - "Primera y Segunda Clase" (si hay alguna de las dos)
-    //   - "Clase Económica"
+    // MAPA DE ASIENTOS (el dibujo está en la clase PanelCabina)
     // =====================================================
 
     private void configurarCabina(List<SeccionCabina> secciones) {
-
-        pnlCabina.removeAll();
-        pnlCabina.setLayout(new javax.swing.BoxLayout(pnlCabina, javax.swing.BoxLayout.Y_AXIS));
-
-        List<SeccionCabina> primeraYSegunda = new ArrayList<>();
-        List<SeccionCabina> economica = new ArrayList<>();
-
-        for (SeccionCabina s : secciones) {
-            if (CLASE_PRIMERA.equals(s.getNombreClase()) || CLASE_SEGUNDA.equals(s.getNombreClase())) {
-                primeraYSegunda.add(s);
-            } else {
-                economica.add(s);
-            }
-        }
-
-        // Contador de fila compartido: la numeracion de asientos sigue
-        // siendo continua para todo el avion aunque se agrupen en 2 paneles.
-        int[] filaGlobal = {1};
-
-        if (!primeraYSegunda.isEmpty()) {
-            JPanel pnlGrupo = crearPanelGrupo(
-                    "Primera y Segunda Clase (Primera se ve más grande y cómoda)",
-                    primeraYSegunda,
-                    filaGlobal
-            );
-            pnlGrupo.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-            pnlCabina.add(pnlGrupo);
-            pnlCabina.add(javax.swing.Box.createVerticalStrut(15));
-        }
-
-        if (!economica.isEmpty()) {
-            JPanel pnlGrupo = crearPanelGrupo("Clase Económica", economica, filaGlobal);
-            pnlGrupo.setAlignmentX(java.awt.Component.LEFT_ALIGNMENT);
-            pnlCabina.add(pnlGrupo);
-        }
-
-        pnlCabina.revalidate();
-        pnlCabina.repaint();
-    }
-
-    /**
-     * Arma un panel con borde y título (ej. "Primera y Segunda Clase") que
-     * contiene la grilla de asientos de una o varias secciones seguidas,
-     * cada una con sus letras de columna y sus filas numeradas. filaGlobal
-     * es compartido entre paneles para que la numeración de asientos no se
-     * reinicie de un grupo a otro.
-     */
-    private JPanel crearPanelGrupo(String tituloGrupo, List<SeccionCabina> grupo, int[] filaGlobal) {
-
-        JPanel contenedor = new JPanel();
-        contenedor.setLayout(new GridBagLayout());
-        contenedor.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createTitledBorder(
-                        BorderFactory.createLineBorder(new Color(65, 90, 119)),
-                        tituloGrupo,
-                        javax.swing.border.TitledBorder.DEFAULT_JUSTIFICATION,
-                        javax.swing.border.TitledBorder.DEFAULT_POSITION,
-                        new Font("Arial", Font.BOLD, 14)
-                ),
-                BorderFactory.createEmptyBorder(10, 10, 10, 10)
-        ));
-
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(3, 3, 3, 3);
-
-        int filaPanel = 0;
-
-        for (SeccionCabina seccion : grupo) {
-
-            String distribucion = seccion.getDistribucion();
-            Dimension tamano = tamanoAsiento(seccion.getNombreClase());
-            Color color = colorAsiento(seccion.getNombreClase());
-            int tamanoLetra = tamanoLetraAsiento(seccion.getNombreClase());
-
-            // ---- Subtítulo de la clase (solo si el grupo tiene más de una) ----
-            if (grupo.size() > 1) {
-                gbc.gridx = 0;
-                gbc.gridy = filaPanel++;
-                gbc.gridwidth = distribucion.length() + 1;
-
-                JLabel lblClase = new JLabel(
-                        seccion.getNombreClase().toUpperCase()
-                        + "  (" + seccion.totalAsientos() + " asientos)"
-                );
-                lblClase.setFont(new Font("Arial", Font.BOLD, 13));
-                lblClase.setForeground(colorTituloSeccion(seccion.getNombreClase()));
-                contenedor.add(lblClase, gbc);
-
-                gbc.gridwidth = 1;
-            }
-
-            // ---- Letras de columna ----
-            gbc.gridy = filaPanel++;
-
-            for (int c = 0; c < distribucion.length(); c++) {
-
-                gbc.gridx = c + 1;
-                char letra = distribucion.charAt(c);
-
-                if (letra == '-') {
-                    JLabel pasillo = new JLabel("");
-                    pasillo.setPreferredSize(new Dimension(28, 26));
-                    contenedor.add(pasillo, gbc);
-                } else {
-                    JLabel lbl = new JLabel(String.valueOf(letra), SwingConstants.CENTER);
-                    lbl.setPreferredSize(new Dimension(tamano.width, 26));
-                    lbl.setFont(new Font("Arial", Font.BOLD, 13));
-                    contenedor.add(lbl, gbc);
-                }
-            }
-
-            // ---- Filas de asientos de esta sección ----
-            for (int f = 0; f < seccion.getFilas(); f++) {
-
-                gbc.gridy = filaPanel++;
-                gbc.gridx = 0;
-
-                JLabel numero = new JLabel(String.valueOf(filaGlobal[0]), SwingConstants.CENTER);
-                numero.setPreferredSize(new Dimension(30, tamano.height));
-                numero.setFont(new Font("Arial", Font.BOLD, 12));
-                contenedor.add(numero, gbc);
-
-                for (int c = 0; c < distribucion.length(); c++) {
-
-                    gbc.gridx = c + 1;
-                    char letra = distribucion.charAt(c);
-
-                    if (letra == '-') {
-                        JLabel pasillo = new JLabel("");
-                        pasillo.setPreferredSize(new Dimension(28, tamano.height));
-                        contenedor.add(pasillo, gbc);
-                    } else {
-                        JLabel asiento = new JLabel(filaGlobal[0] + String.valueOf(letra), SwingConstants.CENTER);
-                        asiento.setPreferredSize(tamano);
-                        asiento.setOpaque(true);
-                        asiento.setBackground(color);
-                        asiento.setFont(new Font("Arial", Font.BOLD, tamanoLetra));
-                        asiento.setBorder(BorderFactory.createLineBorder(new Color(13, 27, 42)));
-                        contenedor.add(asiento, gbc);
-                    }
-                }
-
-                filaGlobal[0]++;
-            }
-
-            // ---- Espacio entre clases del mismo grupo ----
-            gbc.gridx = 0;
-            gbc.gridy = filaPanel++;
-            gbc.gridwidth = distribucion.length() + 1;
-            JLabel espacio = new JLabel(" ");
-            espacio.setPreferredSize(new Dimension(10, 12));
-            contenedor.add(espacio, gbc);
-            gbc.gridwidth = 1;
-        }
-
-        return contenedor;
+        PanelCabina.configurar(pnlCabina, secciones, "Primera y Segunda Clase (Primera se ve más grande y cómoda)");
     }
 
     // =====================================================
@@ -729,16 +492,6 @@ public class GestionAviones extends JFrame {
             String aerolineaSeleccionada = cmbAerolineas.getSelectedItem().toString();
             int idAerolinea = Integer.parseInt(aerolineaSeleccionada.split(" - ")[0]);
 
-            if (modelo.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese el modelo del avión.");
-                return;
-            }
-
-            if (estado.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese el estado del avión.");
-                return;
-            }
-
             // Lee y valida las 2 o 3 secciones según los checkboxes marcados.
             List<SeccionCabina> secciones = leerSeccionesDesdeFormulario();
 
@@ -749,10 +502,9 @@ public class GestionAviones extends JFrame {
 
             int idAvion = controlador.crearAvionConClases(modelo, estado, idAerolinea, secciones);
 
-            int capacidadTotal = 0;
+            int capacidadTotal = controlador.calcularCapacidadTotal(secciones);
             StringBuilder resumen = new StringBuilder();
             for (SeccionCabina s : secciones) {
-                capacidadTotal += s.totalAsientos();
                 resumen.append("\n  - ").append(s.getNombreClase())
                         .append(": ").append(s.getFilas()).append(" filas x ")
                         .append(s.asientosPorFila()).append(" asientos = ")
@@ -784,7 +536,7 @@ public class GestionAviones extends JFrame {
             // Si algo falla dentro de controlador.crearAvionConClases, el propio
             // AvionDAO ya hizo rollback de la transaccion; aqui solo avisamos.
             JOptionPane.showMessageDialog(this, "ERROR AL GUARDAR:\n" + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en guardarAvion", e);
         }
     }
 
@@ -815,16 +567,6 @@ public class GestionAviones extends JFrame {
             String aerolineaSeleccionada = cmbAerolineas.getSelectedItem().toString();
             int idAerolinea = Integer.parseInt(aerolineaSeleccionada.split(" - ")[0]);
 
-            if (modelo.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese el modelo del avión.");
-                return;
-            }
-
-            if (estado.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Ingrese el estado del avión.");
-                return;
-            }
-
             List<SeccionCabina> secciones = leerSeccionesDesdeFormulario();
 
             int confirmacion = JOptionPane.showConfirmDialog(
@@ -841,11 +583,7 @@ public class GestionAviones extends JFrame {
 
             controlador.editarAvionConClases(idAvionSeleccionado, modelo, estado, idAerolinea, secciones);
 
-            int capacidadTotal = 0;
-            for (SeccionCabina s : secciones) {
-                capacidadTotal += s.totalAsientos();
-            }
-            txtCapacidad.setText(String.valueOf(capacidadTotal));
+            txtCapacidad.setText(String.valueOf(controlador.calcularCapacidadTotal(secciones)));
 
             cargarAviones();
             seleccionarAvionEnCombo(idAvionSeleccionado);
@@ -862,7 +600,7 @@ public class GestionAviones extends JFrame {
 
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "ERROR AL EDITAR:\n" + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en editarAvion", e);
         }
     }
 
@@ -907,7 +645,7 @@ public class GestionAviones extends JFrame {
 
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this, "ERROR AL ELIMINAR:\n" + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en eliminarAvion", e);
         }
     }
 
@@ -974,7 +712,7 @@ public class GestionAviones extends JFrame {
             cargarAvion(idAvion);
 
         } catch (NumberFormatException e) {
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en seleccionarAvion", e);
         }
     }
 
@@ -1090,7 +828,7 @@ public class GestionAviones extends JFrame {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en main", e);
         }
 
         java.awt.EventQueue.invokeLater(() -> {

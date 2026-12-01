@@ -106,15 +106,23 @@ Ejecuta los scripts de la carpeta `sql/` sobre tu servidor MySQL **en este orden
 
 ### 3. Configurar la conexión
 
-Abre `src/main/java/modelo/Conexion.java` y ajusta el usuario y la contraseña de tu MySQL:
+La aplicación lee el usuario y la contraseña de MySQL desde **variables de entorno** (no van en el código):
 
-```java
-private static final String RUTA = "jdbc:mysql://localhost:3306/gestion_vuelos";
-private static final String USER = "root";
-private static final String PASS = "<tu_contraseña>";
+| Variable | Descripción |
+|---|---|
+| `DB_USER` | Usuario de MySQL (por defecto `gestion_app`) |
+| `DB_PASS` | Contraseña de ese usuario (obligatoria) |
+
+Se recomienda crear un usuario limitado en MySQL en lugar de usar `root`:
+
+```sql
+CREATE USER 'gestion_app'@'localhost' IDENTIFIED BY 'tu_clave';
+GRANT SELECT, INSERT, UPDATE, DELETE ON gestion_vuelos.* TO 'gestion_app'@'localhost';
 ```
 
-> ⚠️ No subas tu contraseña real al repositorio.
+En NetBeans puedes definirlas en **Project Properties > Actions > Run Project** agregando `Env.DB_USER=gestion_app` y `Env.DB_PASS=tu_clave`, o en las variables de entorno de tu sistema.
+
+> ⚠️ No subas contraseñas reales al repositorio.
 
 ### 4. Ejecutar
 
@@ -141,7 +149,7 @@ En el menú principal pulsa **Iniciar Sesión (Admin)** y usa el usuario de ejem
 |---|---|
 | `admin` | `admin123` |
 
-> Cambia esta contraseña después del primer ingreso.
+> Cambia esta contraseña después del primer ingreso. Las contraseñas se guardan como hash BCrypt (mínimo 8 caracteres al crear o cambiar una); la de `admin` se convierte a hash automáticamente en el primer inicio de sesión. Tras 5 intentos fallidos el botón de ingreso se bloquea 30 segundos.
 
 ---
 

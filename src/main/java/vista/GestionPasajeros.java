@@ -30,6 +30,8 @@ import modelo.Pasajero;
 // Declaración de la clase pública GestionPasajeros que extiende de JFrame (ventana principal)
 public class GestionPasajeros extends javax.swing.JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(GestionPasajeros.class.getName());
+
     // Creación del modelo de la tabla para administrar sus registros y columnas de forma dinámica
     DefaultTableModel modeloTabla = new DefaultTableModel();
 
@@ -173,7 +175,7 @@ public class GestionPasajeros extends javax.swing.JFrame {
             // Muestra un mensaje emergente si ocurre un error de base de datos al cargar los pasajeros
             JOptionPane.showMessageDialog(this,
                     "Error al cargar pasajeros: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarPasajeros", e);
         }
     }
 
@@ -228,7 +230,7 @@ public class GestionPasajeros extends javax.swing.JFrame {
             // Muestra un mensaje de error si ocurre un fallo al guardar en la base de datos
             JOptionPane.showMessageDialog(this,
                     "Error al guardar pasajero: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en guardarPasajero", e);
         }
     }
 
@@ -280,7 +282,7 @@ public class GestionPasajeros extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al editar pasajero: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en editarPasajero", e);
         }
     }
 
@@ -321,7 +323,7 @@ public class GestionPasajeros extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this,
                     "Error al eliminar pasajero. Verifique que no tenga equipaje u otros registros asociados.\n"
                     + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en eliminarPasajero", e);
         }
     }
 

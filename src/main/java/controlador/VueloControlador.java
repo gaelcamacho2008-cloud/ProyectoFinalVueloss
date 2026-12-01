@@ -16,16 +16,17 @@ import modelo.Vuelo;
 import modelo.dao.AvionDAO;
 import modelo.dao.RutaDAO;
 import modelo.dao.VueloDAO;
+import controlador.VueloControlador;
 
 public class VueloControlador {
 
-    // Instancia del DAO para gestionar las operaciones y consultas de vuelos en la base de datos[cite: 2]
+    // Instancia del DAO para gestionar las operaciones y consultas de vuelos en la base de datos
     private final VueloDAO vueloDAO = new VueloDAO();
 
-    // Instancia del DAO para gestionar la información de los aviones asociados[cite: 2]
+    // Instancia del DAO para gestionar la información de los aviones asociados
     private final AvionDAO avionDAO = new AvionDAO();
 
-    // Instancia del DAO para gestionar las rutas de los vuelos[cite: 2]
+    // Instancia del DAO para gestionar las rutas de los vuelos
     private final RutaDAO rutaDAO = new RutaDAO();
 
     /**
@@ -47,37 +48,37 @@ public class VueloControlador {
 
     private static final DateTimeFormatter FMT_MOMENTO = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    // Método para listar todos los vuelos aplicando un filtro de búsqueda textual[cite: 2]
+    // Método para listar todos los vuelos aplicando un filtro de búsqueda textual
     public List<Vuelo> listar(String filtro) throws SQLException {
         return vueloDAO.listar(filtro);
     }
 
-    // Método para buscar y retornar un vuelo en específico utilizando su ID[cite: 2]
+    // Método para buscar y retornar un vuelo en específico utilizando su ID
     public Vuelo obtener(int idVuelo) throws SQLException {
         return vueloDAO.obtenerPorId(idVuelo);
     }
 
-    // Método para listar los vuelos disponibles según origen, destino y fecha de salida[cite: 2]
+    // Método para listar los vuelos disponibles según origen, destino y fecha de salida
     public List<Vuelo> listarVuelosDisponibles(String origen, String destino, Date fechaSalida) throws SQLException {
         return vueloDAO.listarDisponibles(origen, destino, fechaSalida);
     }
 
-    // Método para obtener una lista con todas las ciudades disponibles en los vuelos[cite: 2]
+    // Método para obtener una lista con todas las ciudades disponibles en los vuelos
     public List<String> listarCiudades() throws SQLException {
         return vueloDAO.listarCiudades();
     }
 
-    // Método para listar los aviones en formato de mapa para componentes desplegables (combos)[cite: 2]
+    // Método para listar los aviones en formato de mapa para componentes desplegables (combos)
     public Map<Integer, String> listarAvionesParaCombo() throws SQLException {
         return avionDAO.listarParaCombo();
     }
 
-    // Método para listar las rutas en formato de mapa para componentes desplegables (combos)[cite: 2]
+    // Método para listar las rutas en formato de mapa para componentes desplegables (combos)
     public Map<Integer, String> listarRutasParaCombo() throws SQLException {
         return rutaDAO.listarParaCombo();
     }
 
-    // Método para crear un nuevo vuelo validando primero sus datos y reglas de negocio[cite: 2]
+    // Método para crear un nuevo vuelo validando primero sus datos y reglas de negocio
     public int crear(String numeroVuelo, String tipoVuelo, int idRuta,
             Date fechaSalida, String horaSalida, Date fechaLlegada, String horaLlegada,
             String estado, int idAvion) throws SQLException {
@@ -88,7 +89,7 @@ public class VueloControlador {
         return vueloDAO.insertar(v);
     }
 
-    // Método para actualizar un vuelo existente tras validar toda su información y restricciones[cite: 2]
+    // Método para actualizar un vuelo existente tras validar toda su información y restricciones
     public void actualizar(int idVuelo, String numeroVuelo, String tipoVuelo, int idRuta,
             Date fechaSalida, String horaSalida, Date fechaLlegada, String horaLlegada,
             String estado, int idAvion) throws SQLException {
@@ -99,12 +100,12 @@ public class VueloControlador {
         vueloDAO.actualizar(v);
     }
 
-    // Método para eliminar un vuelo de la base de datos haciendo uso de su ID[cite: 2]
+    // Método para eliminar un vuelo de la base de datos haciendo uso de su ID
     public void eliminar(int idVuelo) throws SQLException {
         vueloDAO.eliminar(idVuelo);
     }
 
-    // Método privado auxiliar que valida rigurosamente todas las reglas de negocio, disponibilidad del avión y coherencia de fechas/horarios de un vuelo[cite: 2]
+    // Método privado auxiliar que valida rigurosamente todas las reglas de negocio, disponibilidad del avión y coherencia de fechas/horarios de un vuelo
     private Vuelo construirYValidar(int idVuelo, String numeroVuelo, String tipoVuelo, int idRuta,
             Date fechaSalida, String horaSalida, Date fechaLlegada, String horaLlegada,
             String estado, int idAvion) throws SQLException {
@@ -250,7 +251,7 @@ public class VueloControlador {
      * vuelo (donde aterrizo su vuelo anterior) y (4) poder llegar a donde sale
      * su siguiente vuelo programado.
      */
-    // Método privado para validar que el avión esté libre, se encuentre en la ubicación correcta y no tenga cruces de horarios[cite: 2]
+    // Método privado para validar que el avión esté libre, se encuentre en la ubicación correcta y no tenga cruces de horarios
     private void validarAvionDisponible(int idAvion, Ruta ruta, LocalDateTime salida,
             LocalDateTime llegada, int idVuelo) throws SQLException {
 
@@ -289,7 +290,7 @@ public class VueloControlador {
         }
     }
 
-    // Método privado auxiliar para generar una descripción textual resumida de un vuelo en conflicto[cite: 2]
+    // Método privado auxiliar para generar una descripción textual resumida de un vuelo en conflicto
     private String descripcion(Object[] vuelo) {
         return "Vuelo " + vuelo[0] + " (" + vuelo[1] + " - " + vuelo[2] + "), "
                 + vuelo[3] + " a " + vuelo[4];
@@ -299,7 +300,7 @@ public class VueloControlador {
      * Compara ciudades sin tildes ni mayusculas; si falta un dato no se puede
      * comparar.
      */
-    // Método privado para comparar dos ciudades ignorando tildes y mayúsculas/minúsculas[cite: 2]
+    // Método privado para comparar dos ciudades ignorando tildes y mayúsculas/minúsculas
     private boolean mismaCiudad(Object a, Object b) {
         if (a == null || b == null) {
             return true;
@@ -307,13 +308,13 @@ public class VueloControlador {
         return normalizarTexto(a.toString()).equals(normalizarTexto(b.toString()));
     }
 
-    // Método privado para normalizar texto eliminando tildes y pasando a minúsculas[cite: 2]
+    // Método privado para normalizar texto eliminando tildes y pasando a minúsculas
     private String normalizarTexto(String t) {
         return Normalizer.normalize(t.trim(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").toLowerCase();
     }
 
-    // Método privado para validar que el año de una fecha se encuentre en un rango lógico permitido (2000 - 2100)[cite: 2]
+    // Método privado para validar que el año de una fecha se encuentre en un rango lógico permitido (2000 - 2100)
     private void validarAnio(Date fecha, String etiqueta) {
         int anio = fecha.toLocalDate().getYear();
         if (anio < 2000 || anio > 2100) {
@@ -327,7 +328,7 @@ public class VueloControlador {
      * Acepta 8:30, 08:30, 9:00pm, 9 PM... y la guarda siempre como HH:MM (24
      * horas).
      */
-    // Método privado para convertir y normalizar formatos flexibles de hora a un formato estándar de 24 horas (HH:MM)[cite: 2]
+    // Método privado para convertir y normalizar formatos flexibles de hora a un formato estándar de 24 horas (HH:MM)
     private String normalizarHora(String hora, String etiqueta) {
         LocalTime t = Reloj.parseHora(hora);
         if (t == null) {
@@ -338,7 +339,7 @@ public class VueloControlador {
         return Reloj.formatoHora(t);
     }
 
-    // Método privado para combinar una fecha y una hora normalizada en un objeto LocalDateTime[cite: 2]
+    // Método privado para combinar una fecha y una hora normalizada en un objeto LocalDateTime
     private LocalDateTime armarMomento(Date fecha, String horaNormalizada) {
         return fecha.toLocalDate().atTime(LocalTime.parse(horaNormalizada));
     }
@@ -349,7 +350,7 @@ public class VueloControlador {
      *
      * @throws IllegalArgumentException con el motivo, listo para mostrar
      */
-    // Método público para verificar si la venta de tiquetes para un vuelo específico se encuentra abierta y disponible[cite: 2]
+    // Método público para verificar si la venta de tiquetes para un vuelo específico se encuentra abierta y disponible
     public void verificarVentaAbierta(int idVuelo) throws SQLException {
 
         vueloDAO.actualizarEstados();
@@ -387,7 +388,7 @@ public class VueloControlador {
         }
     }
 
-    // Método para obtener una lista de los aviones que se encuentran actualmente ocupados o asignados en vuelos activos[cite: 2]
+    // Método para obtener una lista de los aviones que se encuentran actualmente ocupados o asignados en vuelos activos
     public java.util.List<Object[]> avionesOcupados() throws SQLException {
         return vueloDAO.listarAvionesOcupados();
     }

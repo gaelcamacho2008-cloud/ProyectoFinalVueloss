@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import modelo.Conexion;
 import modelo.Reserva;
+import modelo.Tiquete;
 
 public class ReservaDAO {
 
@@ -117,7 +118,18 @@ public class ReservaDAO {
         String sql = "INSERT INTO reserva (fecha_reserva, estado_reserva, fkid_pasajero, fkid_tiquete, fkid_equipaje, fkid_asiento_vuelo) "
                 + "VALUES (?, ?, ?, ?, ?, ?)";
 
-        try (Connection con = Conexion.obtenerConexion(); PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection con = Conexion.obtenerConexion()) {
+            return insertar(con, r);
+        }
+    }
+
+    // Inserta una reserva usando una conexión ya abierta (para participar en una transacción del llamador)
+    public int insertar(Connection con, Reserva r) throws SQLException {
+
+        String sql = "INSERT INTO reserva (fecha_reserva, estado_reserva, fkid_pasajero, fkid_tiquete, fkid_equipaje, fkid_asiento_vuelo) "
+                + "VALUES (?, ?, ?, ?, ?, ?)";
+
+        try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             aplicarParametros(ps, r);
             ps.executeUpdate();
@@ -127,6 +139,30 @@ public class ReservaDAO {
                     return rs.getInt(1);
                 }
                 throw new SQLException("No se pudo obtener el ID de la reserva creada.");
+            }
+        }
+    }
+
+    // Compra completa en UNA transacción: inserta el tiquete y luego la reserva con una sola conexión.
+    // Si cualquiera de los dos pasos falla se hace rollback y no queda nada guardado. Retorna el ID de la reserva.
+    public int comprar(Tiquete t, Reserva r) throws SQLException {
+
+        try (Connection con = Conexion.obtenerConexion()) {
+            con.setAutoCommit(false);
+            try {
+                int idTiquete = new TiqueteDAO().insertar(con, t);
+                t.setIdTiquete(idTiquete);
+                r.setIdTiquete(idTiquete);
+
+                int idReserva = insertar(con, r);
+
+                con.commit();
+                return idReserva;
+            } catch (SQLException | RuntimeException ex) {
+                con.rollback();
+                throw ex;
+            } finally {
+                con.setAutoCommit(true);
             }
         }
     }

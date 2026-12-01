@@ -15,6 +15,8 @@ import modelo.Vuelo;
 
 public class GestionVuelos extends javax.swing.JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(GestionVuelos.class.getName());
+
     DefaultTableModel modeloTabla = new DefaultTableModel();
 
     private final VueloControlador controlador = new VueloControlador();
@@ -93,7 +95,7 @@ public class GestionVuelos extends javax.swing.JFrame {
                 try {
                     v = controlador.obtener(idSeleccionado); // Consulta el objeto Vuelo completo en la base de datos por su ID
                 } catch (SQLException ex) {
-                    ex.printStackTrace(); // Imprime la traza en caso de error SQL
+                    LOG.log(java.util.logging.Level.SEVERE, "Error en mouseClicked", ex);
                 }
                 if (v != null) { // Si se encontró el vuelo, rellena el resto del formulario detalladamente
                     jComboBox1.setSelectedItem(v.getTipoVuelo());
@@ -141,7 +143,7 @@ public class GestionVuelos extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al cargar rutas/aviones: " + e.getMessage()); // Muestra mensaje de error si falla la consulta
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarCombos", e);
         } finally {
             cargandoCombos = false; // Desactiva la bandera de carga sin importar si hubo error o éxito
         }
@@ -194,7 +196,7 @@ public class GestionVuelos extends javax.swing.JFrame {
 
             JOptionPane.showMessageDialog(this,
                     "Error al cargar vuelos: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarVuelos", e);
         }
     }
 
@@ -290,7 +292,7 @@ public class GestionVuelos extends javax.swing.JFrame {
             try {
                 controladorAsiento.crearAsientosVuelo(idVueloNuevo, v.getIdAvion());
             } catch (SQLException exAsientos) {
-                exAsientos.printStackTrace();
+                LOG.log(java.util.logging.Level.SEVERE, "Error en guardarVuelo", exAsientos);
             }
 
             JOptionPane.showMessageDialog(this, "Vuelo guardado correctamente");
@@ -306,7 +308,7 @@ public class GestionVuelos extends javax.swing.JFrame {
 
             JOptionPane.showMessageDialog(this,
                     "Error al guardar vuelo: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en guardarVuelo", e);
         }
     }
 // Método para actualizar los datos de un vuelo existente seleccionado
@@ -337,7 +339,7 @@ public class GestionVuelos extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al editar vuelo: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en editarVuelo", e);
         }
     }
 
@@ -372,7 +374,7 @@ public class GestionVuelos extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this,
                     "Error al eliminar vuelo. Verifique que no tenga tiquetes asociados.\n"
                     + e.getMessage()); // Alerta de error por restricciones de clave foránea (tiquetes vinculados)
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en eliminarVuelo", e);
         }
     }
 

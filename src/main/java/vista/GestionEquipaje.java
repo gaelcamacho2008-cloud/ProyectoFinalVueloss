@@ -31,6 +31,8 @@ import modelo.Pasajero;
  */
 // Declaración de la clase pública GestionEquipaje que extiende de JFrame (ventana principal)
 public class GestionEquipaje extends javax.swing.JFrame {
+
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(GestionEquipaje.class.getName());
 // Creación del modelo de la tabla para administrar sus filas y columnas de manera dinámica
 
     DefaultTableModel modeloTabla = new DefaultTableModel();
@@ -152,7 +154,7 @@ public class GestionEquipaje extends javax.swing.JFrame {
             // Muestra un mensaje emergente si ocurre un error de base de datos al cargar los pasajeros
             JOptionPane.showMessageDialog(this,
                     "Error al cargar pasajeros: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarPasajerosCombo", e);
         }
     }
 
@@ -184,7 +186,7 @@ public class GestionEquipaje extends javax.swing.JFrame {
             // Muestra un mensaje emergente si ocurre un error al consultar el equipaje
             JOptionPane.showMessageDialog(this,
                     "Error al cargar equipaje: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarEquipaje", e);
         }
     }
 
@@ -253,7 +255,7 @@ public class GestionEquipaje extends javax.swing.JFrame {
             // Muestra un mensaje si ocurre un error SQL durante la inserción
             JOptionPane.showMessageDialog(this,
                     "Error al guardar equipaje: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en guardarEquipaje", e);
         }
     }
 
@@ -318,7 +320,7 @@ public class GestionEquipaje extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al editar equipaje: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en editarEquipaje", e);
         }
     }
 
@@ -357,7 +359,7 @@ public class GestionEquipaje extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al eliminar equipaje: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en eliminarEquipaje", e);
         }
     }
 

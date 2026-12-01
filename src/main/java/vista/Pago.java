@@ -15,6 +15,8 @@ import modelo.Vuelo; // Importa el modelo Vuelo
 
 public class Pago extends javax.swing.JFrame { // Declara la clase principal de la ventana de pago que hereda de JFrame
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(Pago.class.getName());
+
     // Constructor por defecto de la ventana: inicializa componentes y ajusta el tamaño visual
     public Pago() {
         initComponents(); // Inicializa y posiciona todos los componentes gráficos del diseñador
@@ -159,30 +161,28 @@ public class Pago extends javax.swing.JFrame { // Declara la clase principal de 
 
         // Obtiene el método de pago seleccionado por el usuario en el ComboBox
         String metodo = String.valueOf(cbxMetodoPago.getSelectedItem());
-        int idTiquete = -1; // Inicializa la variable para almacenar el ID del tiquete generado
 
         try {
             // Genera un número de tiquete único combinando un prefijo, la fecha/hora actual y un número aleatorio de 2 cifras
             String numero = "TK" + new SimpleDateFormat("yyMMddHHmmss").format(new java.util.Date())
                     + (int) (Math.random() * 90 + 10);
 
-            // Guarda el registro del tiquete en la base de datos a través del controlador y recupera su ID asignado
-            idTiquete = new controlador.TiqueteControlador().guardarTiquete(
-                    0, numero, java.math.BigDecimal.valueOf(total), metodo, compra.idVuelo);
+            // Valida y construye el tiquete; se guardará junto con la reserva en una sola transacción
+            modelo.Tiquete tiquete = new controlador.TiqueteControlador().nuevoTiquete(
+                    numero, java.math.BigDecimal.valueOf(total), metodo, compra.idVuelo);
 
             // Crea y configura un nuevo objeto de tipo Reserva para registrar la transacción finalizada
             Reserva r = new Reserva();
             r.setFechaReserva(Date.valueOf(modelo.Reloj.hoy())); // Asigna la fecha actual de la reserva
             r.setEstadoReserva("Confirmada"); // Establece el estado de la reserva como confirmada
             r.setIdPasajero(compra.idPasajero); // Asocia el ID del pasajero comprador
-            r.setIdTiquete(idTiquete); // Asocia el ID del tiquete guardado previamente
             // Asocia el ID del equipaje si existe; de lo contrario, asigna 0
             r.setIdEquipaje(compra.equipajes.isEmpty() ? 0
                     : compra.equipajes.get(0).getIdEquipajePasajero());
             r.setIdAsientoVuelo(compra.idAsientoVuelo); // Asocia el ID del asiento seleccionado en el vuelo
 
-            // Crea la reserva en la base de datos a través del controlador y obtiene el ID de reserva generado
-            int idReserva = new controlador.ReservaControlador().crear(r);
+            // Guarda tiquete y reserva en una sola transacción (si algo falla no queda nada guardado)
+            int idReserva = new controlador.ReservaControlador().comprar(tiquete, r);
 
             pagado = true; // Marca la bandera de pago como exitosa
             compra.pagado = true; // Actualiza el estado de pago en el flujo de compra general
@@ -200,19 +200,11 @@ public class Pago extends javax.swing.JFrame { // Declara la clase principal de 
             this.dispose(); // Cierra y libera los recursos de la ventana de pago actual
 
         } catch (Exception ex) {
-            // Si fallo la reserva, no dejar un tiquete huerfano en la base de datos.
-            if (idTiquete > 0) {
-                try {
-                    // Intenta eliminar el tiquete previamente creado si ocurrió un error al registrar la reserva
-                    new controlador.TiqueteControlador().eliminarTiquete(idTiquete);
-                } catch (Exception ignorar) {
-                    // Ignora cualquier excepción secundaria durante la limpieza del tiquete huérfano
-                }
-            }
+            // La transacción ya hizo rollback: no queda tiquete ni reserva a medias.
             // Muestra un mensaje detallado con el error que impidió completar el proceso de pago
             JOptionPane.showMessageDialog(this,
                     "No se pudo completar el pago: " + ex.getMessage());
-            ex.printStackTrace(); // Imprime la traza completa del error en la consola para depuración
+            LOG.log(java.util.logging.Level.SEVERE, "Error en pagarYReservar", ex);
         }
     }
 

@@ -221,14 +221,22 @@ class UsuarioControladorTest {
 
     @Test
     void actualizarConCambioDeContrasenaLoIndicaAlDao() throws SQLException {
-        conDao.actualizarUsuario(usuario("ana", "nueva", "Administrador", "Activo"), true);
+        conDao.actualizarUsuario(usuario("ana", "nueva-clave1", "Administrador", "Activo"), true);
         assertTrue(dao.ultimoCambiarContrasena);
     }
 
     @Test
     void guardarUsuarioValidoLlamaAlDao() throws SQLException {
-        conDao.guardarUsuario(usuario("ana", "1234", "Empleado", "Activo"));
+        conDao.guardarUsuario(usuario("ana", "clave1234", "Empleado", "Activo"));
         assertEquals(1, dao.insertados);
+    }
+
+    @Test
+    void guardarRechazaContrasenaMenorA8Caracteres() {
+        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+                () -> conDao.guardarUsuario(usuario("ana", "1234567", "Empleado", "Activo")));
+        assertTrue(e.getMessage().contains("8 caracteres"));
+        assertEquals(0, dao.insertados);
     }
 
     @Test

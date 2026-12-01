@@ -25,6 +25,8 @@ import modelo.Aerolinea;
  */
 public class CrearAerolinea extends javax.swing.JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(CrearAerolinea.class.getName());
+
     // Modelo de la tabla para gestionar dinámicamente las filas, columnas y datos de las aerolíneas
     DefaultTableModel modeloTabla = new DefaultTableModel();
 
@@ -127,7 +129,7 @@ public class CrearAerolinea extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al cargar aerolíneas: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarAerolineas", e);
         }
     }
 
@@ -151,7 +153,7 @@ public class CrearAerolinea extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al guardar aerolínea: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en guardarAerolinea", e);
         }
     }
 
@@ -181,7 +183,7 @@ public class CrearAerolinea extends javax.swing.JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al editar aerolínea: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en editarAerolinea", e);
         }
     }
 
@@ -217,7 +219,7 @@ public class CrearAerolinea extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this,
                     "Error al eliminar aerolínea. Verifique que no tenga aviones asociados.\n"
                     + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en eliminarAerolinea", e);
         }
     }
 

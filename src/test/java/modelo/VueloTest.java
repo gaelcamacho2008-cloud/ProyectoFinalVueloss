@@ -19,11 +19,22 @@ class VueloTest {
         assertEquals("7 - AV-123 (Bogota -> Medellin)", v.toString());
     }
 
+    @ParameterizedTest(name = "{0} {1} {2} -> {3}")
+    @CsvSource({"1, AV-1, Bogota, Cali", "22, LA-900, Medellin, Cartagena", "333, XX-0, Cali, Bogota"})
+    void toStringConDistintosVuelos(int id, String numero, String origen, String destino) {
+        Vuelo v = new Vuelo();
+        v.setIdVuelo(id);
+        v.setNumeroVuelo(numero);
+        v.setOrigenRuta(origen);
+        v.setDestinoRuta(destino);
+        assertEquals(id + " - " + numero + " (" + origen + " -> " + destino + ")", v.toString());
+    }
+
     @Test
     void settersYGettersGuardanLosDatos() {
         Vuelo v = new Vuelo();
         Date salida = Date.valueOf("2026-11-01");
-        Date llegada = Date.valueOf("2026-11-02");
+        Date llegada = Date.valueOf("2026-11-01");
         v.setNumeroVuelo("LA-900");
         v.setTipoVuelo("Nacional");
         v.setFechaSalida(salida);
@@ -51,36 +62,16 @@ class VueloTest {
     void vueloNuevoTieneValoresPorDefecto() {
         Vuelo v = new Vuelo();
         assertEquals(0, v.getIdVuelo());
+        assertEquals(0, v.getIdRuta());
+        assertEquals(0, v.getIdAvion());
         assertNull(v.getNumeroVuelo());
+        assertNull(v.getTipoVuelo());
         assertNull(v.getEstado());
-    }
-
-    @Test
-    void toStringConValoresPorDefecto() {
-        assertEquals("0 - null (null -> null)", new Vuelo().toString());
-    }
-
-    @ParameterizedTest(name = "{0} {1} {2}")
-    @CsvSource({"1, AV-1, Bogota, Cali", "22, LA-900, Medellin, Cartagena", "333, XX-0, Cali, Bogota"})
-    void toStringConDistintosVuelos(int id, String numero, String origen, String destino) {
-        Vuelo v = new Vuelo();
-        v.setIdVuelo(id);
-        v.setNumeroVuelo(numero);
-        v.setOrigenRuta(origen);
-        v.setDestinoRuta(destino);
-        assertEquals(id + " - " + numero + " (" + origen + " -> " + destino + ")", v.toString());
-    }
-
-    @Test
-    void fechasYHorasNuevasSonNulas() {
-        Vuelo v = new Vuelo();
         assertNull(v.getFechaSalida());
         assertNull(v.getFechaLlegada());
         assertNull(v.getHoraSalida());
         assertNull(v.getHoraLlegada());
-        assertNull(v.getTipoVuelo());
-        assertEquals(0, v.getIdRuta());
-        assertEquals(0, v.getIdAvion());
+        assertEquals("0 - null (null -> null)", v.toString());
     }
 
     @Test

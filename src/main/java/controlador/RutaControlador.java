@@ -10,40 +10,40 @@ import modelo.dao.RutaDAO;
 
 public class RutaControlador {
 
-    // Instancia del DAO para manejar las operaciones de rutas en la base de datos[cite: 2]
+    // Instancia del DAO para manejar las operaciones de rutas en la base de datos
     private final RutaDAO rutaDAO = new RutaDAO();
 
-    // Instancia del DAO para gestionar la información de los aeropuertos asociados[cite: 2]
+    // Instancia del DAO para gestionar la información de los aeropuertos asociados
     private final AeropuertoDAO aeropuertoDAO = new AeropuertoDAO();
 
-    // Método para listar todas las rutas registradas, permitiendo filtrar los resultados por texto[cite: 2]
+    // Método para listar todas las rutas registradas, permitiendo filtrar los resultados por texto
     public List<Ruta> listar(String filtro) throws SQLException {
         return rutaDAO.listar(filtro);
     }
 
-    // Método para buscar y retornar una ruta específica haciendo uso de su ID[cite: 2]
+    // Método para buscar y retornar una ruta específica haciendo uso de su ID
     public Ruta obtener(int idRuta) throws SQLException {
         return rutaDAO.obtenerPorId(idRuta);
     }
 
-    // Método para obtener una lista completa de todos los aeropuertos disponibles[cite: 2]
+    // Método para obtener una lista completa de todos los aeropuertos disponibles
     public List<Aeropuerto> listarAeropuertos() throws SQLException {
         return aeropuertoDAO.listar();
     }
 
-    // Método para listar las rutas en un formato de mapa ideal para los componentes desplegables (combos) en el módulo de vuelos[cite: 2]
+    // Método para listar las rutas en un formato de mapa ideal para los componentes desplegables (combos) en el módulo de vuelos
     public Map<Integer, String> listarParaComboVuelos() throws SQLException {
         return rutaDAO.listarParaCombo();
     }
 
-    // Método para crear una nueva ruta previa validación de sus datos de origen, destino, duración y aeropuerto[cite: 2]
+    // Método para crear una nueva ruta previa validación de sus datos de origen, destino, duración y aeropuerto
     public int crear(String origen, String destino, String duracion, int idAeropuerto) throws SQLException {
 
         Ruta r = construirYValidar(0, origen, destino, duracion, idAeropuerto);
         return rutaDAO.insertar(r);
     }
 
-    // Método para actualizar una ruta ya existente en el sistema tras validar sus campos[cite: 2]
+    // Método para actualizar una ruta ya existente en el sistema tras validar sus campos
     public void actualizar(int idRuta, String origen, String destino, String duracion,
             int idAeropuerto) throws SQLException {
 
@@ -51,12 +51,12 @@ public class RutaControlador {
         rutaDAO.actualizar(r);
     }
 
-    // Método para eliminar una ruta de la base de datos utilizando su identificador único[cite: 2]
+    // Método para eliminar una ruta de la base de datos utilizando su identificador único
     public void eliminar(int idRuta) throws SQLException {
         rutaDAO.eliminar(idRuta);
     }
 
-    // Método privado auxiliar que valida todas las reglas de negocio de la ruta y construye el objeto si es correcto[cite: 2]
+    // Método privado auxiliar que valida todas las reglas de negocio de la ruta y construye el objeto si es correcto
     private Ruta construirYValidar(int idRuta, String origen, String destino,
             String duracion, int idAeropuerto) {
 

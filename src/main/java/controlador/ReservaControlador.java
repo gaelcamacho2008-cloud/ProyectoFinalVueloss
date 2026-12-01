@@ -3,35 +3,43 @@ package controlador;
 import java.sql.SQLException;
 import java.util.List;
 import modelo.Reserva;
+import modelo.Tiquete;
 import modelo.dao.ReservaDAO;
 
 public class ReservaControlador {
 
-    // Instancia del DAO para interactuar con la base de datos en las operaciones de reservas[cite: 2]
+    // Instancia del DAO para interactuar con la base de datos en las operaciones de reservas
     private final ReservaDAO reservaDAO = new ReservaDAO();
 
-    // Método para listar todas las reservas aplicando un filtro opcional[cite: 2]
+    // Método para listar todas las reservas aplicando un filtro opcional
     public List<Reserva> listar(String filtro) throws SQLException {
         return reservaDAO.listar(filtro);
     }
 
-    // Método para obtener la lista de reservas asociadas a un pasajero mediante su número de documento[cite: 2]
+    // Método para obtener la lista de reservas asociadas a un pasajero mediante su número de documento
     public List<Reserva> listarPorDocumentoPasajero(String numeroDocumento) throws SQLException {
         return reservaDAO.listarPorDocumentoPasajero(numeroDocumento);
     }
 
-    // Método para buscar y retornar una reserva específica utilizando su identificador único (ID)[cite: 2]
+    // Método para buscar y retornar una reserva específica utilizando su identificador único (ID)
     public Reserva obtenerPorId(int idReserva) throws SQLException {
         return reservaDAO.obtenerPorId(idReserva);
     }
 
-    // Método para crear una nueva reserva, validando previamente la regla de un asiento por pasajero[cite: 2]
+    // Método para crear una nueva reserva, validando previamente la regla de un asiento por pasajero
     public int crear(Reserva r) throws SQLException {
         validarUnAsientoPorPasajero(r);
         return reservaDAO.insertar(r);
     }
 
-    // Método para actualizar una reserva existente, aplicando de igual forma la validación de asiento[cite: 2]
+    // Compra: valida las reglas de asiento y guarda tiquete + reserva en una sola transacción.
+    // El vuelo se toma del tiquete porque este aún no existe en la base de datos al validar.
+    public int comprar(Tiquete t, Reserva r) throws SQLException {
+        validarUnAsientoPorPasajero(r, t.getIdVuelo());
+        return reservaDAO.comprar(t, r);
+    }
+
+    // Método para actualizar una reserva existente, aplicando de igual forma la validación de asiento
     public void actualizar(Reserva r) throws SQLException {
         validarUnAsientoPorPasajero(r);
         reservaDAO.actualizar(r);
@@ -40,7 +48,7 @@ public class ReservaControlador {
     /**
      * Una reserva cancelada o anulada ya no ocupa asiento.
      */
-    // Método privado que evalúa si el estado de una reserva implica que siga ocupando un asiento activo[cite: 2]
+    // Método privado que evalúa si el estado de una reserva implica que siga ocupando un asiento activo
     private static boolean ocupaAsiento(String estado) {
         if (estado == null) {
             return true;
@@ -55,12 +63,12 @@ public class ReservaControlador {
      *
      * @throws IllegalArgumentException con el motivo, listo para mostrar
      */
-    // Sobrecarga del método para verificar si un pasajero ya tiene asiento asignado en un vuelo (asumiendo ID de reserva en 0)[cite: 2]
+    // Sobrecarga del método para verificar si un pasajero ya tiene asiento asignado en un vuelo (asumiendo ID de reserva en 0)
     public void verificarPasajeroSinAsiento(int idPasajero, int idVuelo) throws SQLException {
         verificarPasajeroSinAsiento(idPasajero, idVuelo, 0);
     }
 
-    // Método privado que comprueba si el pasajero cuenta con otra reserva activa en el mismo vuelo, permitiendo excluir una reserva en edición[cite: 2]
+    // Método privado que comprueba si el pasajero cuenta con otra reserva activa en el mismo vuelo, permitiendo excluir una reserva en edición
     private void verificarPasajeroSinAsiento(int idPasajero, int idVuelo, int excluirIdReserva)
             throws SQLException {
 
@@ -84,7 +92,7 @@ public class ReservaControlador {
     /**
      * Validacion completa que se aplica al crear o editar una reserva.
      */
-    // Método público que ejecuta validaciones de negocio completas al crear o editar una reserva (asiento y pasajero)[cite: 2]
+    // Método público que ejecuta validaciones de negocio completas al crear o editar una reserva (asiento y pasajero)
     public void validarUnAsientoPorPasajero(Reserva r) throws SQLException {
 
         if (r == null || !ocupaAsiento(r.getEstadoReserva())) {
@@ -92,6 +100,15 @@ public class ReservaControlador {
         }
 
         int idVuelo = r.getIdTiquete() > 0 ? reservaDAO.vueloDeTiquete(r.getIdTiquete()) : 0;
+        validarUnAsientoPorPasajero(r, idVuelo);
+    }
+
+    // Validación de asiento y pasajero para un vuelo ya conocido
+    private void validarUnAsientoPorPasajero(Reserva r, int idVuelo) throws SQLException {
+
+        if (r == null || !ocupaAsiento(r.getEstadoReserva())) {
+            return;
+        }
 
         // 1) El pasajero no puede tener otra reserva activa en el mismo vuelo.
         verificarPasajeroSinAsiento(r.getIdPasajero(), idVuelo, r.getIdReserva());
@@ -115,7 +132,7 @@ public class ReservaControlador {
         }
     }
 
-    // Método para eliminar una reserva de la base de datos usando su identificador[cite: 2]
+    // Método para eliminar una reserva de la base de datos usando su identificador
     public void eliminar(int idReserva) throws SQLException {
         reservaDAO.eliminar(idReserva);
     }

@@ -38,6 +38,8 @@ import modelo.Avion;
  */
 public class ConsultarAerolineas_Pasajero extends JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(ConsultarAerolineas_Pasajero.class.getName());
+
     /**
      * Instancia del controlador para gestionar las consultas de aerolíneas y
      * flotas de aviones.
@@ -255,7 +257,7 @@ public class ConsultarAerolineas_Pasajero extends JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al cargar aerolíneas: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarAerolineas", e);
         }
     }
 
@@ -318,7 +320,7 @@ public class ConsultarAerolineas_Pasajero extends JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al cargar los aviones: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarAviones", e);
         }
     }
 

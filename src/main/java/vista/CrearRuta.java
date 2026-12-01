@@ -35,6 +35,8 @@ import modelo.Ruta;
  */
 public class CrearRuta extends JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(CrearRuta.class.getName());
+
     // Modelo de la tabla para gestionar dinámicamente las filas, columnas y datos de las rutas
     private DefaultTableModel modeloTabla = new DefaultTableModel();
 
@@ -132,7 +134,7 @@ public class CrearRuta extends JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al cargar aeropuertos: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarAeropuertos", e);
         }
     }
 
@@ -162,7 +164,7 @@ public class CrearRuta extends JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al cargar rutas: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarRutas", e);
         }
     }
 
@@ -224,7 +226,7 @@ public class CrearRuta extends JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al guardar ruta: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en guardarRuta", e);
         }
     }
 
@@ -257,7 +259,7 @@ public class CrearRuta extends JFrame {
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
                     "Error al editar ruta: " + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en editarRuta", e);
         }
     }
 
@@ -292,7 +294,7 @@ public class CrearRuta extends JFrame {
             JOptionPane.showMessageDialog(this,
                     "Error al eliminar ruta. Verifique que no tenga vuelos asociados.\n"
                     + e.getMessage());
-            e.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en eliminarRuta", e);
         }
     }
 

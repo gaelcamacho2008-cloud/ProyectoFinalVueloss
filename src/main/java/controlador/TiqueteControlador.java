@@ -8,20 +8,20 @@ import modelo.dao.TiqueteDAO;
 
 public class TiqueteControlador {
 
-    // Instancia del DAO para gestionar las operaciones de tiquetes en la base de datos[cite: 2]
+    // Instancia del DAO para gestionar las operaciones de tiquetes en la base de datos
     private final TiqueteDAO tiqueteDAO = new TiqueteDAO();
 
-    // Método para listar los tiquetes registrados, permitiendo aplicar un filtro de búsqueda textual[cite: 2]
+    // Método para listar los tiquetes registrados, permitiendo aplicar un filtro de búsqueda textual
     public List<Tiquete> listarTiquetes(String filtro) throws SQLException {
         return tiqueteDAO.listar(filtro);
     }
 
-    // Método para buscar y retornar un tiquete específico utilizando su identificador único (ID)[cite: 2]
+    // Método para buscar y retornar un tiquete específico utilizando su identificador único (ID)
     public Tiquete obtenerTiquete(int idTiquete) throws SQLException {
         return tiqueteDAO.obtenerPorId(idTiquete);
     }
 
-    // Método para guardar un tiquete; si el ID es 0 o menor lo inserta como nuevo, de lo contrario lo actualiza[cite: 2]
+    // Método para guardar un tiquete; si el ID es 0 o menor lo inserta como nuevo, de lo contrario lo actualiza
     public int guardarTiquete(int idTiquete, String numeroTiquete, BigDecimal totalPagar,
             String metodoPago, int idVuelo) throws SQLException {
 
@@ -35,7 +35,12 @@ public class TiqueteControlador {
         return idTiquete;
     }
 
-    // Método para actualizar la información de un tiquete existente, validando primero que el ID sea correcto[cite: 2]
+    // Valida y construye un tiquete nuevo (sin guardarlo) para usarlo en la compra transaccional
+    public Tiquete nuevoTiquete(String numeroTiquete, BigDecimal totalPagar, String metodoPago, int idVuelo) {
+        return construirYValidar(0, numeroTiquete, totalPagar, metodoPago, idVuelo);
+    }
+
+    // Método para actualizar la información de un tiquete existente, validando primero que el ID sea correcto
     public void actualizarTiquete(Tiquete tiquete) throws SQLException {
         if (tiquete == null || tiquete.getIdTiquete() <= 0) {
             throw new IllegalArgumentException("Seleccione un tiquete para editar.");
@@ -45,7 +50,7 @@ public class TiqueteControlador {
         tiqueteDAO.actualizar(t);
     }
 
-    // Método para eliminar un tiquete de la base de datos haciendo uso de su ID tras validarlo[cite: 2]
+    // Método para eliminar un tiquete de la base de datos haciendo uso de su ID tras validarlo
     public void eliminarTiquete(int idTiquete) throws SQLException {
         if (idTiquete <= 0) {
             throw new IllegalArgumentException("Seleccione un tiquete para eliminar.");
@@ -53,7 +58,7 @@ public class TiqueteControlador {
         tiqueteDAO.eliminar(idTiquete);
     }
 
-    // Método privado auxiliar que valida las reglas de negocio del tiquete y construye el objeto correspondiente[cite: 2]
+    // Método privado auxiliar que valida las reglas de negocio del tiquete y construye el objeto correspondiente
     private Tiquete construirYValidar(int idTiquete, String numeroTiquete, BigDecimal totalPagar,
             String metodoPago, int idVuelo) {
 

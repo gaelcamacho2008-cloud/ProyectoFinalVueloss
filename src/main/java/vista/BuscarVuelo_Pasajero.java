@@ -18,6 +18,8 @@ import modelo.Vuelo;
  */
 public class BuscarVuelo_Pasajero extends javax.swing.JFrame {
 
+    private static final java.util.logging.Logger LOG = java.util.logging.Logger.getLogger(BuscarVuelo_Pasajero.class.getName());
+
     private final VueloControlador controladorVuelo = new VueloControlador();
     private final PasajeroControlador controladorPasajero = new PasajeroControlador();
     private final SimpleDateFormat formatoFecha = new SimpleDateFormat("yyyy-MM-dd");
@@ -78,7 +80,7 @@ public class BuscarVuelo_Pasajero extends javax.swing.JFrame {
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this,
                     "Error al cargar las ciudades: " + ex.getMessage());
-            ex.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en cargarCiudades", ex);
         }
     }
 
@@ -133,7 +135,7 @@ public class BuscarVuelo_Pasajero extends javax.swing.JFrame {
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this,
                     "Error al buscar vuelos: " + ex.getMessage());
-            ex.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en buscarVuelos", ex);
         }
     }
 
@@ -230,7 +232,7 @@ public class BuscarVuelo_Pasajero extends javax.swing.JFrame {
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this,
                     "Error al verificar el registro: " + ex.getMessage());
-            ex.printStackTrace();
+            LOG.log(java.util.logging.Level.SEVERE, "Error en seleccionarVuelo", ex);
         }
     }
 

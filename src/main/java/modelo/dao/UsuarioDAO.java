@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import modelo.Conexion;
 import modelo.Usuario;
+import org.mindrot.jbcrypt.BCrypt;
 
 public class UsuarioDAO {
 
@@ -49,7 +50,7 @@ public class UsuarioDAO {
         try (Connection con = Conexion.obtenerConexion(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, u.getNombreUsuario());
-            ps.setString(2, u.getContrasena());
+            ps.setString(2, BCrypt.hashpw(u.getContrasena(), BCrypt.gensalt())); // Se guarda el hash, nunca el texto plano
             ps.setString(3, u.getRol());
             ps.setString(4, u.getEstado());
             ps.executeUpdate();
@@ -69,7 +70,7 @@ public class UsuarioDAO {
             // Asigna los parámetros correspondientes según se vaya a actualizar o no la contraseña
             if (cambiarContrasena) {
                 ps.setString(1, u.getNombreUsuario());
-                ps.setString(2, u.getContrasena());
+                ps.setString(2, BCrypt.hashpw(u.getContrasena(), BCrypt.gensalt())); // Se guarda el hash, nunca el texto plano
                 ps.setString(3, u.getRol());
                 ps.setString(4, u.getEstado());
                 ps.setInt(5, u.getIdUsuario());
@@ -100,17 +101,16 @@ public class UsuarioDAO {
     // Método para validar las credenciales de inicio de sesión (nombre de usuario y contraseña), retornando el objeto Usuario si son correctas o null en caso contrario
     public Usuario validarCredenciales(String nombreUsuario, String contrasena) throws SQLException {
 
-        // Sentencia SQL para verificar la coincidencia del nombre de usuario y la contraseña
-        String sql = "SELECT idusuario, nombre_usuario, rol, estado FROM usuario "
-                + "WHERE nombre_usuario = ? AND contraseña = ?";
+        // Se busca solo por nombre de usuario; la contraseña se compara contra el hash guardado
+        String sql = "SELECT idusuario, nombre_usuario, contraseña, rol, estado FROM usuario "
+                + "WHERE nombre_usuario = ?";
 
         try (Connection con = Conexion.obtenerConexion(); PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setString(1, nombreUsuario);
-            ps.setString(2, contrasena);
 
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
+                if (rs.next() && contrasenaCoincide(con, rs.getInt("idusuario"), contrasena, rs.getString("contraseña"))) {
                     Usuario u = new Usuario();
                     u.setIdUsuario(rs.getInt("idusuario"));
                     u.setNombreUsuario(rs.getString("nombre_usuario"));
@@ -121,6 +121,30 @@ public class UsuarioDAO {
                 return null;
             }
         }
+    }
+
+    // Compara la contraseña ingresada con la guardada. Si la guardada aún está en texto plano
+    // (usuarios creados antes del cambio a BCrypt), la acepta una última vez y la convierte a hash.
+    private boolean contrasenaCoincide(Connection con, int idUsuario, String ingresada, String guardada) throws SQLException {
+        if (ingresada == null || guardada == null) {
+            return false;
+        }
+        if (guardada.startsWith("$2")) {
+            try {
+                return BCrypt.checkpw(ingresada, guardada);
+            } catch (IllegalArgumentException ex) {
+                return false; // Hash con formato inválido
+            }
+        }
+        if (!guardada.equals(ingresada)) {
+            return false;
+        }
+        try (PreparedStatement up = con.prepareStatement("UPDATE usuario SET contraseña = ? WHERE idusuario = ?")) {
+            up.setString(1, BCrypt.hashpw(ingresada, BCrypt.gensalt()));
+            up.setInt(2, idUsuario);
+            up.executeUpdate();
+        }
+        return true;
     }
 
     // Método para contar los administradores activos registrados, sin tener en cuenta al usuario indicado (se usa para proteger al último administrador activo)

@@ -76,7 +76,18 @@ public class TiqueteDAO {
         String sql = "INSERT INTO tiquete (numero_tiquete, total_pagar, metodo_pago, fkid_vuelo) "
                 + "VALUES (?, ?, ?, ?)";
 
-        try (Connection con = Conexion.obtenerConexion(); PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection con = Conexion.obtenerConexion()) {
+            return insertar(con, t);
+        }
+    }
+
+    // Inserta un tiquete usando una conexión ya abierta (para participar en una transacción del llamador)
+    public int insertar(Connection con, Tiquete t) throws SQLException {
+
+        String sql = "INSERT INTO tiquete (numero_tiquete, total_pagar, metodo_pago, fkid_vuelo) "
+                + "VALUES (?, ?, ?, ?)";
+
+        try (PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             aplicarParametros(ps, t);
             ps.executeUpdate();

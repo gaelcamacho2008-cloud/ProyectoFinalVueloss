@@ -18,6 +18,11 @@ public class Loginn extends javax.swing.JFrame {
     // Instancia del controlador de usuarios para comunicarse con la base de datos y verificar credenciales
     private final UsuarioControlador controlador = new UsuarioControlador();
 
+    // Límite de intentos fallidos de inicio de sesión antes de bloquear el botón temporalmente
+    private static final int MAX_INTENTOS = 5;
+    private static final int BLOQUEO_MS = 30000;
+    private int intentosFallidos = 0;
+
     // Constructor de la ventana del Login: se ejecuta al instanciarla
     public Loginn() {
         initComponents(); // Inicializa y posiciona los componentes visuales creados por el diseñador
@@ -190,6 +195,10 @@ public class Loginn extends javax.swing.JFrame {
             return; // Detiene la ejecución del método
         }
 
+        if (!btningresar.isEnabled()) {
+            return; // Bloqueado por demasiados intentos fallidos
+        }
+
         try {
             // Llama al controlador para verificar las credenciales consultando en la base de datos
             Usuario autenticado = controlador.iniciarSesion(usuario, contraseña);
@@ -197,6 +206,7 @@ public class Loginn extends javax.swing.JFrame {
             // Si el método retorna un objeto usuario válido (las credenciales son correctas)...
             if (autenticado != null) {
 
+                intentosFallidos = 0;
                 JOptionPane.showMessageDialog(this,
                         "Bienvenido " + usuario); // Muestra un mensaje de bienvenida personalizado
 
@@ -210,6 +220,10 @@ public class Loginn extends javax.swing.JFrame {
                 JOptionPane.showMessageDialog(this,
                         "Usuario o contraseña incorrectos"); // Muestra mensaje de error de autenticación
 
+                intentosFallidos++;
+                if (intentosFallidos >= MAX_INTENTOS) {
+                    bloquearIngreso();
+                }
                 txtContraseña.setText(""); // Limpia el campo de contraseña por seguridad
                 txtUsuario.requestFocus(); // Coloca el cursor nuevamente en el campo de usuario para reintentar
 
@@ -221,6 +235,19 @@ public class Loginn extends javax.swing.JFrame {
                     "Error al iniciar sesión\n" + ex.getMessage());
         }
     }//GEN-LAST:event_btningresarActionPerformed
+
+    // Deshabilita el botón de ingreso durante 30 segundos tras 5 intentos fallidos
+    private void bloquearIngreso() {
+        btningresar.setEnabled(false);
+        JOptionPane.showMessageDialog(this,
+                "Demasiados intentos fallidos. Espere 30 segundos para volver a intentar.");
+        javax.swing.Timer timer = new javax.swing.Timer(BLOQUEO_MS, e -> {
+            intentosFallidos = 0;
+            btningresar.setEnabled(true);
+        });
+        timer.setRepeats(false);
+        timer.start();
+    }
 
     /**
      * @param args the command line arguments
