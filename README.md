@@ -143,13 +143,9 @@ java -jar target/ProyectoFinal_Vuelos-1.0-ejecutable.jar
 
 ### 5. Iniciar sesión como administrador
 
-En el menú principal pulsa **Iniciar Sesión (Admin)** y usa el usuario de ejemplo creado por `schema.sql`:
+En el menú principal pulsa **Iniciar Sesión (Admin)**. El script `schema.sql` crea una cuenta de administrador de ejemplo llamada `admin`.
 
-| Usuario | Contraseña |
-|---|---|
-| `admin` | `admin123` |
-
-> Cambia esta contraseña después del primer ingreso. Las contraseñas se guardan como hash BCrypt (mínimo 8 caracteres al crear o cambiar una); la de `admin` se convierte a hash automáticamente en el primer inicio de sesión. Tras 5 intentos fallidos el botón de ingreso se bloquea 30 segundos.
+> **Seguridad:** antes de usar el proyecto, cambia la contraseña inicial definida en `sql/schema.sql` por una propia y segura. No publiques contraseñas reales ni reutilices credenciales de ejemplo. Las contraseñas se guardan como hash BCrypt (mínimo 8 caracteres al crear o cambiar una); la contraseña inicial se convierte a hash automáticamente en el primer inicio de sesión. Tras 5 intentos fallidos el botón de ingreso se bloquea 30 segundos.
 
 ---
 
@@ -204,4 +200,4 @@ El detalle y las evidencias por característica están en [docs/calidad-ISO-2501
 ## 👥 Autores
 
 - **Gael Camacho** – [@gaelcamacho2008-cloud](https://github.com/gaelcamacho2008-cloud)
-- _Agregar a los demás integrantes del equipo_
+- **Kevin Carvajal**
